@@ -2,6 +2,10 @@
 
 import React from "react";
 import { Box, Container, Typography, Grid } from "@mui/material";
+import { FaFileInvoiceDollar } from "react-icons/fa6";
+import { RiBillFill } from "react-icons/ri";
+import { RiSecurePaymentLine } from "react-icons/ri";
+import { MdCenterFocusWeak } from "react-icons/md";
 import Layout from "../components/Layout";
 
 const About = () => {
@@ -20,7 +24,7 @@ const About = () => {
               <Grid size={{ xs: 12, sm: 12, md: 12, lg: 12 }}>
                 <Typography
                   sx={{
-                    fontSize: "12px",
+                    fontSize: "16px",
                     letterSpacing: "0.18em",
                     fontWeight: 600,
                     color: "#2c5364",
@@ -74,27 +78,34 @@ const About = () => {
                   <Grid container spacing={2}>
                     {[
                       {
+                        icon: <FaFileInvoiceDollar />,
                         title: "Fast Invoicing",
                         desc: "Create invoices instantly with automatic calculations.",
                       },
                       {
+                        icon: <MdCenterFocusWeak />,
                         title: "Lab-Focused",
                         desc: "Designed specifically for laboratory and medical use.",
                       },
                       {
+                        icon: <RiBillFill />,
                         title: "Professional Bills",
                         desc: "Generate clean, professional invoices every time.",
                       },
                       {
+                        icon: <RiSecurePaymentLine />,
                         title: "Simple & Secure",
                         desc: "No complicated setup. Just open and start billing.",
                       },
                     ].map((item, index) => (
                       <Grid size={{ xs: 12, sm: 12, md: 6, lg: 3 }} key={index}>
+                        <Typography variant="h4" sx={{ color: "#2c5364" }}>
+                          {item.icon}
+                        </Typography>
                         <Typography
                           sx={{
                             fontWeight: 700,
-                            fontSize: "15px",
+                            fontSize: "16px",
                             mb: 0.5,
                             color: "#0f2027",
                           }}
