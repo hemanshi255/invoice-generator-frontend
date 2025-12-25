@@ -14,7 +14,7 @@ const Home = () => {
             display: "flex",
             alignItems: "center",
             backgroundImage: `
-  linear-gradient(
+linear-gradient(
     rgba(15, 32, 39, 0.45),
     rgba(44, 83, 100, 0.45)
   ),
@@ -58,7 +58,7 @@ const Home = () => {
                 and medical suppliers.
               </Typography>
 
-              <Link underline="none">
+              <Link underline="none" href="/create">
                 <Button
                   variant="contained"
                   sx={{
@@ -70,6 +70,18 @@ const Home = () => {
                     textTransform: "uppercase",
                     "&:hover": {
                       background: "linear-gradient(90deg, #1de9b6, #00e5ff)",
+                    },
+                    animation: "pulse 2.0s ease-in-out infinite",
+                    "@keyframes pulse": {
+                      "0%": {
+                        transform: "scale(1)",
+                      },
+                      "50%": {
+                        transform: "scale(1.07)",
+                      },
+                      "100%": {
+                        transform: "scale(1)",
+                      },
                     },
                   }}
                 >

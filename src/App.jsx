@@ -5,6 +5,7 @@ import Footer from "./components/Footer";
 import Home from "./pages/Home";
 import About from "./pages/About";
 import { BrowserRouter as Router, Switch, Route, Link } from "react-router-dom";
+import CreateInvoice from "./pages/CreateInvoice";
 
 function App() {
   return (
@@ -12,10 +13,12 @@ function App() {
       <div className="App">
         <Router>
           <Switch>
+            <Route path="/create">
+              <CreateInvoice />
+            </Route>
             <Route path="/about">
               <About />
             </Route>
-
             <Route path="/">
               <Home />
             </Route>
