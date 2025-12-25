@@ -95,11 +95,11 @@ const Header = () => {
             </Box>
 
             {/* Right Button */}
-            <Link underline="none">
+            <Link href="/create" underline="none">
               <Button
                 variant="contained"
                 sx={{
-                  display: { xs: "none", sm: "flex" },
+                  display: { xs: "none", md: "flex" },
                   background: "linear-gradient(90deg, #00e5ff, #1de9b6)",
                   color: "#000",
                   px: 3,
@@ -156,6 +156,29 @@ const Header = () => {
                 sx={{ color: "#00e5ff", fontWeight: 600 }}
               >
                 ABOUT
+              </Link>
+            </ListItemButton>
+          </ListItem>
+
+          <ListItem disablePadding>
+            <ListItemButton onClick={() => setDrawerOpen(false)}>
+              <Link href="/create" underline="none">
+                <Button
+                  variant="contained"
+                  sx={{
+                    background: "linear-gradient(90deg, #00e5ff, #1de9b6)",
+                    color: "#000",
+                    px: 3,
+                    fontWeight: 600,
+                    borderRadius: "10px",
+                    textTransform: "uppercase",
+                    "&:hover": {
+                      background: "linear-gradient(90deg, #1de9b6, #00e5ff)",
+                    },
+                  }}
+                >
+                  Create Invoice
+                </Button>
               </Link>
             </ListItemButton>
           </ListItem>
