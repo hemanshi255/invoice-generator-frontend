@@ -30,3 +30,45 @@ function App() {
 }
 
 export default App;
+
+// token : uNssOYvK2Q3Ko2KG
+
+// sign-up - response-POST
+// {
+//     "Status": "Success",
+//     "Message": "User Register Success",
+//     "Data": {
+//         "name": "synolab",
+//         "email": "synolab@gmail.com",
+//         "password": "2554"
+//     }
+// }
+
+// login - response-POST
+
+// {
+//     "Status": "Success",
+//     "Message": "User login Success",
+//     "data": {
+//         "_id": "694e0e9ca954c64175105f45",
+//         "name": "synolab",
+//         "email": "synolab@gmail.com",
+//         "password": "2554",
+//         "__v": 0
+//     }
+// }
+
+// authUser -response-GET
+
+// {
+//     "Status": "Success",
+//     "Message": "Record Get Successfully",
+//     "Data": [
+//         {
+//             "_id": "694e0e9ca954c64175105f45",
+//             "name": "synolab",
+//             "email": "synolab@gmail.com",
+//             "password": "2554"
+//         }
+//     ]
+// }

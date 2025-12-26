@@ -1,6 +1,6 @@
 // ==== Header.jsx ====
 
-import React, { useState } from "react";
+import React, { useState, useEffect } from "react";
 import {
   AppBar,
   Box,
@@ -17,9 +17,19 @@ import {
 } from "@mui/material";
 import MenuIcon from "@mui/icons-material/Menu";
 import { GiFizzingFlask } from "react-icons/gi";
+import LoginDialog from "./LoginDialog";
 
 const Header = () => {
   const [drawerOpen, setDrawerOpen] = useState(false);
+  const [openLogin, setOpenLogin] = useState(false);
+  const [user, setUser] = useState(null);
+
+  useEffect(() => {
+    const savedUser = localStorage.getItem("synolab_user");
+    if (savedUser) {
+      setUser(JSON.parse(savedUser));
+    }
+  }, []);
 
   return (
     <>
@@ -95,25 +105,38 @@ const Header = () => {
             </Box>
 
             {/* Right Button */}
-            <Link href="/create" underline="none">
+
+            {user ? (
               <Button
                 variant="contained"
+                sx={{ background: "#ff5252" }}
+                onClick={() => {
+                  localStorage.removeItem("synolab_user");
+                  setUser(null);
+                }}
+              >
+                Logout
+              </Button>
+            ) : (
+              <Button
+                variant="contained"
+                onClick={() => setOpenLogin(true)}
                 sx={{
                   display: { xs: "none", md: "flex" },
                   background: "linear-gradient(90deg, #00e5ff, #1de9b6)",
                   color: "#000",
                   px: 3,
                   fontWeight: 600,
-                  borderRadius: "30px",
+                  borderRadius: "10px",
                   textTransform: "uppercase",
                   "&:hover": {
                     background: "linear-gradient(90deg, #1de9b6, #00e5ff)",
                   },
                 }}
               >
-                Create Invoice
+                Login
               </Button>
-            </Link>
+            )}
 
             {/* Mobile Menu */}
             <IconButton
@@ -184,6 +207,9 @@ const Header = () => {
           </ListItem>
         </List>
       </Drawer>
+
+      {/* Login Dialog */}
+      <LoginDialog open={openLogin} onClose={() => setOpenLogin(false)} />
     </>
   );
 };
