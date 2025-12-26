@@ -144,6 +144,7 @@ const LoginDialog = ({ open, onClose }) => {
                     name="password"
                     value={values.password || ""}
                     required
+                    type="password"
                     placeholder="Enter Your Password"
                     style={{
                       width: "100%",
@@ -255,6 +256,7 @@ const LoginDialog = ({ open, onClose }) => {
                   </Typography>
                   <Field
                     name="password"
+                    type="password"
                     value={values.password || ""}
                     required
                     placeholder="Enter Your Password"
