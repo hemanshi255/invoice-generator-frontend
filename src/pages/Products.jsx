@@ -1,13 +1,9 @@
 // ==src/pages/Products.jsx===
 
-import { useContext, useState } from "react";
-import { AppContext } from "../context/AppContext";
+import { useState, useEffect } from "react";
 import {
   Container,
   TextField,
-  Select,
-  FormControl,
-  InputLabel,
   MenuItem,
   Button,
   Stack,
@@ -23,29 +19,51 @@ import {
 } from "@mui/material";
 import Box from "@mui/material/Box";
 import { Formik, Form, Field } from "formik";
+import axios from "axios";
+import { TableContainer } from "@mui/material";
 
-const textFieldStyle = {
+const fieldSx = {
   "& .MuiInputBase-input": {
-    color: "#a8a7a7ff",
-    WebkitTextFillColor: "#a8a7a7ff",
-    textTransform: "capitalize",
-  },
-  "& .MuiInputLabel-root": {
-    color: "#00e5ff",
-  },
-  "& .MuiInputLabel-root.Mui-disabled": {
-    color: "#00e5ff",
+    color: "#d1d0d0ff",
+    WebkitTextFillColor: "#d1d0d0ff",
   },
   "& .MuiOutlinedInput-root": {
+    borderRadius: "12px",
     "& fieldset": {
       borderColor: "#1de9b6",
     },
     "&:hover fieldset": {
       borderColor: "#1de9b6",
     },
-    "&.Mui-disabled fieldset": {
-      borderColor: "#1de9b6",
+    "&.Mui-focused fieldset": {
+      borderColor: "#00e5ff",
     },
+  },
+  "& select": {
+    backgroundColor: "transparent",
+    color: "#a8a7a7ff",
+  },
+  "& .MuiInputLabel-root": {
+    color: "#00e5ff",
+  },
+  "& .MuiInputLabel-root.Mui-focused": {
+    color: "#1de9b6",
+  },
+  "& .MuiMenuItem-root": {
+    color: "#00e5ff",
+    backgroundColor: "#030709",
+  },
+  "& .MuiMenuItem-root.Mui-selected": {
+    backgroundColor: "rgba(0,229,255,0.15)",
+  },
+  "& .MuiOutlinedInput-root.Mui-disabled fieldset": {
+    borderColor: "#00e5ff",
+  },
+  "& .MuiInputLabel-root.Mui-disabled": {
+    color: "#00e5ff",
+  },
+  "& .MuiInputBase-input.Mui-disabled": {
+    WebkitTextFillColor: "#b0f7ff",
   },
 };
 
@@ -55,11 +73,133 @@ const glowCyan = "0 0 22px rgba(0,229,255,0.45)";
 const glowTeal = "0 0 22px rgba(29,233,182,0.45)";
 
 const Products = () => {
+  const [products, setProducts] = useState([]);
+
   const [snackbar, setSnackbar] = useState({
     open: false,
     message: "",
     severity: "error",
   });
+
+  const [ini, setIni] = useState({
+    name: "",
+    category: "",
+    casNumber: "",
+    price: "",
+    tax: "",
+    hazardLevel: "",
+    safetyNotes: "",
+  });
+  const [editIndex, setEditIndex] = useState(null);
+
+  const fetchProducts = () => {
+    axios
+      .get("https://generateapi.techsnack.online/api/products", {
+        headers: {
+          Authorization: "0xboU7GLQsRBYLkq",
+        },
+      })
+      .then((res) => {
+        setProducts(res.data.Data);
+      })
+      .catch((err) => {
+        console.log("GET ERROR ", err.response?.data);
+      });
+  };
+
+  useEffect(() => {
+    fetchProducts();
+  }, []);
+
+  const handleData = (values, { resetForm }) => {
+    if (!values.name || !values.price) {
+      setSnackbar({
+        open: true,
+        message: "Product Name and Price required",
+        severity: "error",
+      });
+      return;
+    }
+    if (editIndex !== null) {
+      axios
+        .patch(
+          "https://generateapi.techsnack.online/api/products/" + editIndex,
+          values,
+          {
+            headers: {
+              Authorization: "0xboU7GLQsRBYLkq",
+            },
+          }
+        )
+        .then(() => {
+          console.log("Data updated");
+          setEditIndex(null);
+          fetchProducts();
+          setIni({
+            name: "",
+            category: "",
+            casNumber: "",
+            price: "",
+            tax: "",
+            hazardLevel: "",
+            safetyNotes: "",
+          });
+
+          resetForm();
+        })
+        .catch(() => {
+          console.log("not updated");
+        });
+    } else {
+      axios
+        .post("https://generateapi.techsnack.online/api/products", values, {
+          headers: {
+            Authorization: "0xboU7GLQsRBYLkq",
+          },
+        })
+        .then(() => {
+          console.log("Data added");
+          fetchProducts();
+          resetForm();
+        })
+        .catch((error) => {
+          console.log(error);
+        });
+    }
+  };
+
+  const deleteData = (index) => {
+    axios
+      .delete("https://generateapi.techsnack.online/api/products/" + index, {
+        headers: {
+          Authorization: "0xboU7GLQsRBYLkq",
+        },
+      })
+      .then(() => {
+        console.log("Delete data successfully");
+        fetchProducts();
+      })
+      .catch(() => {
+        console.log("Data not deleted");
+      });
+  };
+
+  const editData = (index) => {
+    const selectedUser = products.find((u) => u._id === index);
+    if (selectedUser) {
+      setIni({
+        name: selectedUser.name,
+        category: selectedUser.category,
+        casNumber: selectedUser.casNumber,
+        price: selectedUser.price,
+        tax: selectedUser.tax,
+        hazardLevel: selectedUser.hazardLevel,
+        safetyNotes: selectedUser.safetyNotes,
+      });
+
+      setEditIndex(index);
+    }
+  };
 
   return (
     <>
@@ -81,9 +221,7 @@ const Products = () => {
           >
             Products
           </Typography>
-
           {/* ---product-form--- */}
-
           <Paper
             sx={{
               p: 3,
@@ -101,106 +239,121 @@ const Products = () => {
                 fontFamily: "monospace",
                 fontStyle: "italic",
                 color: "#fff",
+                mb: 2,
               }}
             >
               Add Product
             </Typography>
 
-            <TextField
-              fullWidth
-              margin="normal"
-              label="Product Name"
-              name="name"
-              sx={textFieldStyle}
-            />
-
-            <FormControl fullWidth sx={{ mt: 2, ...textFieldStyle }}>
-              <InputLabel>Category</InputLabel>
-              <Select
-                name="category"
-                // value={form.category}
-                // onChange={handleChange}
-                label="Category"
-              >
-                <MenuItem value="Chemical">Chemical</MenuItem>
-                <MenuItem value="Reagent">Reagent</MenuItem>
-                <MenuItem value="Equipment">Equipment</MenuItem>
-              </Select>
-            </FormControl>
-
-            <TextField
-              fullWidth
-              margin="normal"
-              label="CAS Number"
-              name="casNumber"
-              // disabled={form.category === "Equipment"}
-              sx={textFieldStyle}
-            />
-
-            <TextField
-              fullWidth
-              margin="normal"
-              label="Price (₹)"
-              type="number"
-              name="price"
-              sx={textFieldStyle}
-            />
-            <TextField
-              fullWidth
-              margin="normal"
-              label="Tax (%)"
-              type="number"
-              name="tax"
-              sx={textFieldStyle}
-            />
-
-            <FormControl fullWidth sx={{ mt: 2, ...textFieldStyle }}>
-              <InputLabel>Hazard Level</InputLabel>
-              <Select
-                name="hazardLevel"
-                label="Hazard Level"
-                // disabled={form.category === "Equipment"}
-              >
-                <MenuItem value="Low">Low</MenuItem>
-                <MenuItem value="Medium">Medium</MenuItem>
-                <MenuItem value="High">High</MenuItem>
-              </Select>
-            </FormControl>
-
-            <TextField
-              fullWidth
-              margin="normal"
-              label="Safety Notes"
-              name="safetyNotes"
-              multiline
-              rows={3}
-              sx={textFieldStyle}
-            />
-
-            <Button
-              variant="contained"
-              sx={{
-                marginTop: 2,
-                fontWeight: 600,
-                color: "#000",
-                background: "linear-gradient(90deg, #00e5ff, #1de9b6)",
-                "&:hover": {
-                  background: "linear-gradient(90deg, #1de9b6, #00e5ff)",
-                },
-              }}
-              onClick={addProduct}
+            <Formik
+              enableReinitialize
+              initialValues={ini}
+              onSubmit={handleData}
             >
-              Add Product
-            </Button>
-          </Paper>
+              {({ values }) => (
+                <Form>
+                  <Stack spacing={2}>
+                    <Field
+                      name="name"
+                      label="Product Name"
+                      as={TextField}
+                      fullWidth
+                      sx={fieldSx}
+                    />
 
+                    <Field
+                      name="category"
+                      label="Category"
+                      as={TextField}
+                      select
+                      fullWidth
+                      sx={fieldSx}
+                    >
+                      <MenuItem value="">Select Category</MenuItem>
+                      <MenuItem value="chemical">Chemical</MenuItem>
+                      <MenuItem value="reagent">Reagent</MenuItem>
+                      <MenuItem value="equipment">Equipment</MenuItem>
+                    </Field>
+
+                    <Field
+                      name="casNumber"
+                      label="CAS Number"
+                      as={TextField}
+                      fullWidth
+                      disabled={values.category === "equipment"}
+                      sx={fieldSx}
+                    />
+
+                    <Field
+                      name="price"
+                      type="number"
+                      label="Price (₹)"
+                      as={TextField}
+                      fullWidth
+                      sx={fieldSx}
+                    />
+
+                    <Field
+                      name="tax"
+                      type="number"
+                      label="Tax (%)"
+                      as={TextField}
+                      fullWidth
+                      sx={fieldSx}
+                    />
+
+                    <Field
+                      name="hazardLevel"
+                      label="Hazard Level"
+                      as={TextField}
+                      select
+                      fullWidth
+                      disabled={values.category === "equipment"}
+                      sx={fieldSx}
+                    >
+                      <MenuItem value="">Select Hazard Level</MenuItem>
+                      <MenuItem value="low">Low</MenuItem>
+                      <MenuItem value="medium">Medium</MenuItem>
+                      <MenuItem value="high">High</MenuItem>
+                    </Field>
+
+                    <Field
+                      name="safetyNotes"
+                      label="Safety Notes"
+                      as={TextField}
+                      fullWidth
+                      sx={fieldSx}
+                    />
+
+                    <Button
+                      variant="contained"
+                      type="submit"
+                      sx={{
+                        mt: 2,
+                        fontWeight: 600,
+                        color: "#000",
+                        background: "linear-gradient(90deg, #00e5ff, #1de9b6)",
+                        "&:hover": {
+                          background:
+                            "linear-gradient(90deg, #1de9b6, #00e5ff)",
+                        },
+                      }}
+                    >
+                      Add Product
+                    </Button>
+                  </Stack>
+                </Form>
+              )}
+            </Formik>
+          </Paper>
           <Typography variant="h6" gutterBottom sx={{ color: "#fff", mb: 2 }}>
             Product List
           </Typography>
 
           {/* ---product-list-table--- */}
 
-          <Box
+          <TableContainer
+            component={Paper}
             sx={{
               overflowX: "auto",
               background: glassBg,
@@ -210,20 +363,9 @@ const Products = () => {
               boxShadow: glowCyan,
             }}
           >
-            <Table
-              component={Paper}
-              sx={{
-                background: "transparent",
-                color: "#fff",
-              }}
-            >
+            <Table sx={{ background: "transparent", color: "#fff" }}>
               <TableHead>
-                <TableRow
-                  sx={{
-                    background: "rgba(0,229,255,0.06)",
-                    backdropFilter: "blur(12px)",
-                  }}
-                >
+                <TableRow>
                   <TableCell sx={{ color: "#00e5ff" }}>Name</TableCell>
                   <TableCell sx={{ color: "#00e5ff" }}>Category</TableCell>
                   <TableCell sx={{ color: "#00e5ff" }}>Price (₹)</TableCell>
@@ -245,13 +387,14 @@ const Products = () => {
                     <TableCell sx={{ color: "#fff" }}>{p.price}</TableCell>
                     <TableCell sx={{ color: "#fff" }}>{p.tax}</TableCell>
                     <TableCell sx={{ color: "#fff" }}>
-                      {p.hazardLevel}
+                      {p.category === "equipment" ? "-" : p.hazardLevel}
                     </TableCell>
                     <TableCell>
                       <Button
                         variant="outlined"
                         color="primary"
                         size="small"
+                        onClick={() => editData(p._id)}
                         sx={{
                           borderColor: "#00e5ff",
                           color: "#00e5ff",
@@ -266,6 +409,7 @@ const Products = () => {
                         variant="outlined"
                         color="error"
                         size="small"
+                        onClick={() => deleteData(p._id)}
                         sx={{
                           borderColor: "#ff5252",
                           color: "#ff5252",
@@ -279,10 +423,8 @@ const Products = () => {
                 ))}
               </TableBody>
             </Table>
-          </Box>
-
+          </TableContainer>
           {/* ---snackbar--- */}
-
           <Snackbar
             open={snackbar.open}
             autoHideDuration={3000}

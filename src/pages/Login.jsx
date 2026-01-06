@@ -15,8 +15,37 @@ import Link from "@mui/material/Link";
 import { useHistory } from "react-router-dom";
 import { AppContext } from "../context/AppContext";
 
+const fieldSx = {
+  "& .MuiInputBase-input": {
+    color: "#d1d0d0ff",
+    WebkitTextFillColor: "#d1d0d0ff",
+  },
+  "& .MuiOutlinedInput-root": {
+    borderRadius: "12px",
+    "& fieldset": {
+      borderColor: "#1de9b6",
+    },
+    "&:hover fieldset": {
+      borderColor: "#1de9b6",
+    },
+    "&.Mui-focused fieldset": {
+      borderColor: "#00e5ff",
+    },
+  },
+  "& select": {
+    backgroundColor: "transparent",
+    color: "#a8a7a7ff",
+  },
+  "& .MuiInputLabel-root": {
+    color: "#00e5ff",
+  },
+  "& .MuiInputLabel-root.Mui-focused": {
+    color: "#1de9b6",
+  },
+};
+
 const Login = ({ onClose }) => {
-  const [userData, setUserData] = useState(null);
+  const [isLoginForm, setIsLoginForm] = useState(true);
   const history = useHistory();
   const [snackbar, setSnackbar] = useState({
     open: false,
@@ -26,72 +55,48 @@ const Login = ({ onClose }) => {
   const { isLoggedIn, setIsLoggedIn } = useContext(AppContext);
 
   const handleLogin = async (values) => {
+    if (values.email !== "admin@gmail.com" || values.password !== "admin123") {
+      setSnackbar({
+        open: true,
+        message: "Only admin can login",
+        severity: "error",
+      });
+      return;
+    }
+
     try {
       await axios.post(
         "https://generateapi.techsnack.online/auth/login",
-        {
-          email: values.email,
-          password: values.password,
-        },
-        {
-          headers: {
-            Authorization: "RLFI5jjB5Sy7vUTQ",
-          },
-        }
+        values,
+        { headers: { Authorization: "0xboU7GLQsRBYLkq" } }
       );
 
-      const userRes = await axios.get(
-        "https://generateapi.techsnack.online/auth/authUser",
-        { headers: { Authorization: "RLFI5jjB5Sy7vUTQ" } }
-      );
-
-      alert("Login Successfully");
-      setUserData(userRes.data);
-      console.log(userRes.data);
-
-      //   onClose();
-    } catch (err) {
-      console.log(err);
-      alert("Login failed");
-    }
-
-    if (values.email === "admin@gmail.com" && values.password === "admin123") {
       setIsLoggedIn(true);
       history.push("/dashboard");
-    } else {
+    } catch (err) {
       setSnackbar({
         open: true,
-        message: "invalid Credential",
+        message: "Login failed",
         severity: "error",
       });
     }
   };
 
-  //   const handleSignup = async (values, { resetForm }) => {
-  //     try {
-  //       await axios.post(
-  //         "https://generateapi.techsnack.online/auth/signUp",
-  //         {
-  //           name: values.name,
-  //           email: values.email,
-  //           password: values.password,
-  //         },
-  //         {
-  //           headers: {
-  //             Authorization: "RLFI5jjB5Sy7vUTQ",
-  //           },
-  //         }
-  //       );
+  const handleSignup = async (values, { resetForm }) => {
+    try {
+      await axios.post(
+        "https://generateapi.techsnack.online/auth/signUp",
+        values,
+        { headers: { Authorization: "0xboU7GLQsRBYLkq" } }
+      );
 
-  //       alert("SignUp successfully");
-  //       isLoggedIn(true);
-  //       resetForm();
-  //     } catch (err) {
-  //       console.log(err);
-  //       alert("SignUp failed");
-  //     }
-  //   };
-
+      alert("SignUp successfully");
+      resetForm();
+      setIsLoginForm(true);
+    } catch (err) {
+      alert("SignUp failed");
+    }
+  };
   return (
     <>
       <Box
@@ -140,82 +145,135 @@ const Login = ({ onClose }) => {
             <Typography variant="h5" gutterBottom sx={{ color: "#fff" }}>
               Login
             </Typography>
+            {isLoginForm ? (
+              <Formik
+                enableReinitialize
+                initialValues={{ email: "", password: "" }}
+                onSubmit={handleLogin}
+              >
+                {({ values }) => (
+                  <Form>
+                    <Field
+                      name="email"
+                      type="email"
+                      label="Email"
+                      value={values.email || ""}
+                      as={TextField}
+                      fullWidth
+                      margin="normal"
+                      sx={fieldSx}
+                    />
 
-            <Formik
-              enableReinitialize
-              initialValues={{ email: "", password: "" }}
-              onSubmit={handleLogin}
-            >
-              {({ values, handleChange }) => (
-                <Form>
-                  <Typography sx={{ marginBottom: "5px", fontWeight: 600 }}>
-                    Email
-                  </Typography>
+                    <Field
+                      name="password"
+                      type="password"
+                      label="Password"
+                      value={values.password || ""}
+                      as={TextField}
+                      fullWidth
+                      margin="normal"
+                      sx={fieldSx}
+                    />
 
-                  <Field
-                    name="email"
-                    type="email"
-                    value={values.email || ""}
-                    required
-                    placeholder="Enter Your Email"
-                    style={{
-                      width: "100%",
-                      padding: "12px 0px 12px 5px",
-                      fontSize: "15px",
-                      borderRadius: "5px",
-                      color: "#a8a7a7ff",
-                      WebkitTextFillColor: "#a8a7a7ff",
-                      background: "transparent",
-                      color: "#00e5ff",
-                      borderColor: "#1de9b6",
-                      borderColor: "#1de9b6",
-                    }}
-                  />
+                    <Button
+                      type="submit"
+                      variant="contained"
+                      fullWidth
+                      sx={{
+                        mb: 2,
+                        mt: 2,
+                        fontWeight: 600,
+                        color: "#000",
+                        background: "linear-gradient(90deg, #00e5ff, #1de9b6)",
+                        "&:hover": {
+                          background:
+                            "linear-gradient(90deg, #1de9b6, #00e5ff)",
+                        },
+                      }}
+                    >
+                      Login
+                    </Button>
 
-                  <Typography sx={{ marginBottom: "5px", fontWeight: 600 }}>
-                    Password
-                  </Typography>
-                  <Field
-                    name="password"
-                    type="password"
-                    value={values.password || ""}
-                    required
-                    placeholder="Enter Your Password"
-                    style={{
-                      width: "100%",
-                      padding: "12px 0px 12px 5px",
-                      fontSize: "15px",
-                      borderRadius: "5px",
-                      marginBottom: "15px",
-                      color: "#a8a7a7ff",
-                      WebkitTextFillColor: "#a8a7a7ff",
-                      background: "transparent",
-                      color: "#00e5ff",
-                      borderColor: "#1de9b6",
-                      borderColor: "#1de9b6",
-                    }}
-                  />
+                    <Link
+                      href="#"
+                      underline="none"
+                      onClick={() => setIsLoginForm(false)}
+                      sx={{
+                        fontSize: "18px",
+                        display: "block",
+                        textAlign: "center",
+                        marginTop: "10px",
+                      }}
+                    >
+                      <span style={{ color: "#666" }}>
+                        Don't have an Account?
+                      </span>
+                      Sign Up
+                    </Link>
+                  </Form>
+                )}
+              </Formik>
+            ) : (
+              <Formik
+                enableReinitialize
+                initialValues={{ name: "", email: "", password: "" }}
+                onSubmit={handleSignup}
+              >
+                {({ values }) => (
+                  <Form>
+                    <Field
+                      name="name"
+                      label="Name"
+                      value={values.name || ""}
+                      as={TextField}
+                      fullWidth
+                      margin="normal"
+                      sx={fieldSx}
+                    />
 
-                  <Button
-                    type="submit"
-                    variant="contained"
-                    fullWidth
-                    sx={{
-                      mb: 2,
-                      mt: 2,
-                      fontWeight: 600,
-                      color: "#000",
-                      background: "linear-gradient(90deg, #00e5ff, #1de9b6)",
-                      "&:hover": {
-                        background: "linear-gradient(90deg, #1de9b6, #00e5ff)",
-                      },
-                    }}
-                  >
-                    Login
-                  </Button>
-                </Form>
-              )}
-            </Formik>
+                    <Field
+                      name="email"
+                      label="Email"
+                      value={values.email || ""}
+                      as={TextField}
+                      fullWidth
+                      margin="normal"
+                      sx={fieldSx}
+                    />
+
+                    <Field
+                      name="password"
+                      type="password"
+                      value={values.password || ""}
+                      label="Password"
+                      as={TextField}
+                      fullWidth
+                      margin="normal"
+                      sx={fieldSx}
+                    />
+
+                    <Button
+                      type="submit"
+                      variant="contained"
+                      fullWidth
+                      sx={{
+                        mb: 2,
+                        mt: 2,
+                        fontWeight: 600,
+                        color: "#000",
+                        background: "linear-gradient(90deg, #00e5ff, #1de9b6)",
+                        "&:hover": {
+                          background:
+                            "linear-gradient(90deg, #1de9b6, #00e5ff)",
+                        },
+                      }}
+                    >
+                      Sign Up
+                    </Button>
+                  </Form>
+                )}
+              </Formik>
+            )}
           </Paper>
         </Container>
       </Box>

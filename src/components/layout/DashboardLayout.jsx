@@ -15,10 +15,12 @@ const DashboardLayout = () => {
         background: "linear-gradient(135deg,#061629,#0b2c45)",
       }}
     >
-      {/* FULL WIDTH HEADER */}
+      {/* ---header--- */}
+
       <Topbar />
 
-      {/* CONTENT AREA */}
+      {/* ---content--- */}
+
       <Box sx={{ display: "flex" }}>
         <Sidebar />
 
@@ -30,7 +32,6 @@ const DashboardLayout = () => {
             ml: `${SIDEBAR_WIDTH}px`,
           }}
         >
-          {/* Push content below AppBar */}
           <Toolbar />
           <Dashboard />
         </Box>

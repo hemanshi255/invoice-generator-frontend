@@ -19,6 +19,7 @@ import LogoutIcon from "@mui/icons-material/Logout";
 import PersonIcon from "@mui/icons-material/Person";
 import { Link } from "react-router-dom/cjs/react-router-dom.min";
 import { useHistory } from "react-router-dom";
+import { AppContext } from "../../context/AppContext";
 
 const TOPBAR_HEIGHT = 72;
 
@@ -39,6 +40,7 @@ const menuItemStyle = {
 const Topbar = ({ onMenuClick }) => {
   const [anchorEl, setAnchorEl] = React.useState(null);
   const open = Boolean(anchorEl);
+  const { setIsLoggedIn } = useContext(AppContext);
 
   const history = useHistory();
 
@@ -50,11 +52,11 @@ const Topbar = ({ onMenuClick }) => {
     setAnchorEl(null);
   };
 
-  //   const handleLogout = () => {
-  //     localStorage.removeItem("isLoggedIn");
-  //     setIsLoggedIn(false);
-  //     history.push("/login");
-  //   };
+  const handleLogout = () => {
+    localStorage.removeItem("isLoggedIn");
+    setIsLoggedIn(false);
+    history.push("/login");
+  };
 
   return (
     <AppBar
@@ -182,7 +184,7 @@ const Topbar = ({ onMenuClick }) => {
           </MenuItem>
 
           <MenuItem
-            // onClick={handleLogout}
+            onClick={handleLogout}
             sx={{ ...menuItemStyle, color: "#ff6b6b" }}
           >
             <LogoutIcon fontSize="small" />
