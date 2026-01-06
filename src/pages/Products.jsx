@@ -55,83 +55,6 @@ const glowCyan = "0 0 22px rgba(0,229,255,0.45)";
 const glowTeal = "0 0 22px rgba(29,233,182,0.45)";
 
 const Products = () => {
-  //       const { products, setProducts } = useContext(AppContext);
-  //   const [editIndex, setEditIndex] = useState(null);
-  //   const [editForm, setEditForm] = useState({
-  //     name: "",
-  //     price: "",
-  //     casNumber: "",
-  //     hazardLevel: "",
-  //   });
-
-  //   const [form, setForm] = useState({
-  //     name: "",
-  //     category: "",
-  //     casNumber: "",
-  //     price: "",
-  //     tax: 18,
-  //     hazardLevel: "",
-  //     safetyNotes: "",
-  //   });
-
-  //   const [snackbar, setSnackbar] = useState({
-  //     open: false,
-  //     message: "",
-  //     severity: "error",
-  //   });
-
-  //   const handleChange = (e) => {
-  //     setForm({ ...form, [e.target.name]: e.target.value });
-  //   };
-
-  //   const addProduct = () => {
-  //     if (!form.name || !form.price) {
-  //       setSnackbar({
-  //         open: true,
-  //         message: "Product,Name and Price required",
-  //         severity: "error",
-  //       });
-  //       return;
-  //     }
-  //     const newProduct = {
-  //       ...form,
-  //       price: Number(form.price),
-  //       tax: Number(form.tax),
-  //     };
-  //     setProducts([...products, newProduct]);
-  //     setForm({
-  //       name: "",
-  //       category: "",
-  //       casNumber: "",
-  //       price: "",
-  //       tax: 18,
-  //       hazardLevel: "",
-  //       safetyNotes: "",
-  //     });
-  //   };
-
-  //   const handleDelete = (index) => {
-  //     const confirmDelete = window.confirm(
-  //       `Are you sure you want to delete ${products[index].name}?`
-  //     );
-  //     if (confirmDelete) {
-  //       const updatedProducts = products.filter((_, i) => i !== index);
-  //       setProducts(updatedProducts);
-  //     }
-  //   };
-
-  //   const handleEdit = (index) => {
-  //     setEditIndex(index);
-  //     setEditForm({ ...products[index] });
-  //   };
-
-  //   const saveEdit = () => {
-  //     const updatedProducts = [...products];
-  //     updatedProducts[editIndex] = editForm;
-  //     setProducts(updatedProducts);
-  //     setEditIndex(null);
-  //   };
-
   const [snackbar, setSnackbar] = useState({
     open: false,
     message: "",
@@ -183,132 +106,92 @@ const Products = () => {
               Add Product
             </Typography>
 
-            <Formik enableReinitialize>
-              <Form>
-                <Stack spacing={3}>
-                  <Field
-                    name="name"
-                    placeholder="Enter Product Name"
-                    style={{
-                      width: "100%",
-                      padding: "12px 0px 12px 5px",
-                      fontSize: "15px",
-                      borderRadius: "5px",
-                      color: "#a8a7a7ff",
-                      WebkitTextFillColor: "#a8a7a7ff",
-                      background: "transparent",
-                      color: "#00e5ff",
-                      borderColor: "#1de9b6",
-                      borderColor: "#1de9b6",
-                    }}
-                  ></Field>
+            <TextField
+              fullWidth
+              margin="normal"
+              label="Product Name"
+              name="name"
+              sx={textFieldStyle}
+            />
 
-                  <FormControl fullWidth sx={{ mt: 2, ...textFieldStyle }}>
-                    <InputLabel>Category</InputLabel>
-                    <Select name="category" label="Category">
-                      <MenuItem value="Chemical">Chemical</MenuItem>
-                      <MenuItem value="Reagent">Reagent</MenuItem>
-                      <MenuItem value="Equipment">Equipment</MenuItem>
-                    </Select>
-                  </FormControl>
+            <FormControl fullWidth sx={{ mt: 2, ...textFieldStyle }}>
+              <InputLabel>Category</InputLabel>
+              <Select
+                name="category"
+                // value={form.category}
+                // onChange={handleChange}
+                label="Category"
+              >
+                <MenuItem value="Chemical">Chemical</MenuItem>
+                <MenuItem value="Reagent">Reagent</MenuItem>
+                <MenuItem value="Equipment">Equipment</MenuItem>
+              </Select>
+            </FormControl>
 
-                  <Field
-                    name="casNumber"
-                    placeholder="Enter CAS Number"
-                    style={{
-                      width: "100%",
-                      padding: "12px 0px 12px 5px",
-                      fontSize: "15px",
-                      borderRadius: "5px",
-                      color: "#a8a7a7ff",
-                      WebkitTextFillColor: "#a8a7a7ff",
-                      background: "transparent",
-                      color: "#00e5ff",
-                      borderColor: "#1de9b6",
-                      borderColor: "#1de9b6",
-                    }}
-                  ></Field>
+            <TextField
+              fullWidth
+              margin="normal"
+              label="CAS Number"
+              name="casNumber"
+              // disabled={form.category === "Equipment"}
+              sx={textFieldStyle}
+            />
 
-                  <Field
-                    name="price"
-                    type="number"
-                    placeholder="Enter Price (₹)"
-                    style={{
-                      width: "100%",
-                      padding: "12px 0px 12px 5px",
-                      fontSize: "15px",
-                      borderRadius: "5px",
-                      color: "#a8a7a7ff",
-                      WebkitTextFillColor: "#a8a7a7ff",
-                      background: "transparent",
-                      color: "#00e5ff",
-                      borderColor: "#1de9b6",
-                      borderColor: "#1de9b6",
-                    }}
-                  ></Field>
+            <TextField
+              fullWidth
+              margin="normal"
+              label="Price (₹)"
+              type="number"
+              name="price"
+              sx={textFieldStyle}
+            />
+            <TextField
+              fullWidth
+              margin="normal"
+              label="Tax (%)"
+              type="number"
+              name="tax"
+              sx={textFieldStyle}
+            />
 
-                  <Field
-                    name="tax"
-                    type="number"
-                    placeholder="Enter Tax (%)"
-                    style={{
-                      width: "100%",
-                      padding: "12px 0px 12px 5px",
-                      fontSize: "15px",
-                      borderRadius: "5px",
-                      color: "#a8a7a7ff",
-                      WebkitTextFillColor: "#a8a7a7ff",
-                      background: "transparent",
-                      color: "#00e5ff",
-                      borderColor: "#1de9b6",
-                      borderColor: "#1de9b6",
-                    }}
-                  ></Field>
+            <FormControl fullWidth sx={{ mt: 2, ...textFieldStyle }}>
+              <InputLabel>Hazard Level</InputLabel>
+              <Select
+                name="hazardLevel"
+                label="Hazard Level"
+                // disabled={form.category === "Equipment"}
+              >
+                <MenuItem value="Low">Low</MenuItem>
+                <MenuItem value="Medium">Medium</MenuItem>
+                <MenuItem value="High">High</MenuItem>
+              </Select>
+            </FormControl>
 
-                  <FormControl fullWidth sx={{ mt: 2, ...textFieldStyle }}>
-                    <InputLabel>Hazard Level</InputLabel>
-                    <Select name="hazardLevel" label="Hazard Level">
-                      <MenuItem value="Low">Low</MenuItem>
-                      <MenuItem value="Medium">Medium</MenuItem>
-                      <MenuItem value="High">High</MenuItem>
-                    </Select>
-                  </FormControl>
+            <TextField
+              fullWidth
+              margin="normal"
+              label="Safety Notes"
+              name="safetyNotes"
+              multiline
+              rows={3}
+              sx={textFieldStyle}
+            />
 
-                  <Field
-                    name="safetyNotes"
-                    placeholder="Enter Safety Notes"
-                    style={{
-                      width: "100%",
-                      padding: "12px 0px 12px 5px",
-                      fontSize: "15px",
-                      borderRadius: "5px",
-                      color: "#a8a7a7ff",
-                      WebkitTextFillColor: "#a8a7a7ff",
-                      background: "transparent",
-                      color: "#00e5ff",
-                      borderColor: "#1de9b6",
-                      borderColor: "#1de9b6",
-                    }}
-                  ></Field>
-
-                  <Button
-                    variant="contained"
-                    sx={{
-                      marginTop: 2,
-                      fontWeight: 600,
-                      color: "#000",
-                      background: "linear-gradient(90deg, #00e5ff, #1de9b6)",
-                      "&:hover": {
-                        background: "linear-gradient(90deg, #1de9b6, #00e5ff)",
-                      },
-                    }}
-                    //   onClick={addProduct}
-                  >
-                    Add Product
-                  </Button>
-                </Stack>
-              </Form>
-            </Formik>
+            <Button
+              variant="contained"
+              sx={{
+                marginTop: 2,
+                fontWeight: 600,
+                color: "#000",
+                background: "linear-gradient(90deg, #00e5ff, #1de9b6)",
+                "&:hover": {
+                  background: "linear-gradient(90deg, #1de9b6, #00e5ff)",
+                },
+              }}
+              onClick={addProduct}
+            >
+              Add Product
+            </Button>
           </Paper>
 
           <Typography variant="h6" gutterBottom sx={{ color: "#fff", mb: 2 }}>
@@ -317,7 +200,7 @@ const Products = () => {
 
           {/* ---product-list-table--- */}
 
-          {/* <Box
+          <Box
             sx={{
               overflowX: "auto",
               background: glassBg,
@@ -369,7 +252,6 @@ const Products = () => {
                         variant="outlined"
                         color="primary"
                         size="small"
-                        // onClick={() => handleEdit(index)}
                         sx={{
                           borderColor: "#00e5ff",
                           color: "#00e5ff",
@@ -384,7 +266,6 @@ const Products = () => {
                         variant="outlined"
                         color="error"
                         size="small"
-                        // onClick={() => handleDelete(index)}
                         sx={{
                           borderColor: "#ff5252",
                           color: "#ff5252",
@@ -398,7 +279,7 @@ const Products = () => {
                 ))}
               </TableBody>
             </Table>
-          </Box> */}
+          </Box>
 
           {/* ---snackbar--- */}
 
