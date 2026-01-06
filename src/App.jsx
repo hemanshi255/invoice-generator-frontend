@@ -13,6 +13,7 @@ import Dashboard from "./pages/Dashboard";
 import Invoices from "./pages/Invoices";
 import InvoiceDetail from "./pages/InvoiceDetail";
 import Company from "./pages/Company";
+import Products from "./pages/Products";
 
 function AppRoutes() {
   const { isLoggedIn } = useContext(AppContext);
@@ -31,10 +32,7 @@ function AppRoutes() {
       <Route path="/login" component={Login} />
 
       <Route path="/dashboard" component={Dashboard} />
-
-      <Route path="/account" component={Company}></Route>
-
-      <Route path="/invoices/:id" component={InvoiceDetail} />
+      <Route path="/products" component={Products} />
 
       <Route
         path="/"
@@ -58,4 +56,4 @@ function App() {
 
 export default App;
 
-// RLFI5jjB5Sy7vUTQ
+// cjzGO3ponf3iapPZ
