@@ -69,7 +69,7 @@ const Login = ({ onClose }) => {
       await axios.post(
         "https://generateapi.techsnack.online/auth/login",
         values,
-        { headers: { Authorization: "cjzGO3ponf3iapPZ" } }
+        { headers: { Authorization: "0xboU7GLQsRBYLkq" } }
       );
 
       setIsLoggedIn(true);
@@ -88,7 +88,7 @@ const Login = ({ onClose }) => {
       await axios.post(
         "https://generateapi.techsnack.online/auth/signUp",
         values,
-        { headers: { Authorization: "cjzGO3ponf3iapPZ" } }
+        { headers: { Authorization: "0xboU7GLQsRBYLkq" } }
       );
 
       alert("SignUp successfully");
