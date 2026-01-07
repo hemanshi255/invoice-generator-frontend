@@ -1,53 +1,34 @@
-// ==src/pages/CreateInvoice.jsx===
-
-import { useState, useEffect } from "react";
+import { useEffect, useState, useContext } from "react";
 import {
   Container,
   TextField,
+  FormControl,
+  InputLabel,
+  Select,
   MenuItem,
   Button,
-  Stack,
   Typography,
   Table,
-  TableBody,
-  TableCell,
   TableHead,
   TableRow,
-  Alert,
+  TableCell,
+  TableBody,
   Snackbar,
+  Alert,
   Paper,
 } from "@mui/material";
 import Box from "@mui/material/Box";
-import { Formik, Form, Field } from "formik";
 import axios from "axios";
-import { TableContainer } from "@mui/material";
+import { AppContext } from "../context/AppContext";
+import { useHistory } from "react-router-dom";
 
-const fieldSx = {
-  "& .MuiInputBase-input": {
-    color: "#d1d0d0ff",
-    WebkitTextFillColor: "#d1d0d0ff",
-  },
-  "& .MuiOutlinedInput-root": {
-    borderRadius: "12px",
-    "& fieldset": {
-      borderColor: "#1de9b6",
-    },
-    "&:hover fieldset": {
-      borderColor: "#1de9b6",
-    },
-    "&.Mui-focused fieldset": {
-      borderColor: "#00e5ff",
-    },
-  },
-  "& select": {
-    backgroundColor: "transparent",
-    color: "#a8a7a7ff",
-  },
-  "& .MuiInputLabel-root": {
-    color: "#00e5ff",
-  },
-  "& .MuiInputLabel-root.Mui-focused": {
-    color: "#1de9b6",
+/* ---------------- styles ---------------- */
+
+const textFieldStyle = {
+  "& .MuiInputBase-input": { color: "#a8a7a7ff" },
+  "& .MuiInputLabel-root": { color: "#00e5ff" },
+  "& .MuiOutlinedInput-root fieldset": {
+    borderColor: "#1de9b6",
   },
 };
 
@@ -56,11 +37,29 @@ const glassBorder = "rgba(0,229,255,0.25)";
 const glowCyan = "0 0 22px rgba(0,229,255,0.45)";
 const glowTeal = "0 0 22px rgba(29,233,182,0.45)";
 
+const API_HEADER = {
+  headers: { Authorization: "0xboU7GLQsRBYLkq" },
+};
+
+/* ---------------- component ---------------- */
+
 const CreateInvoice = () => {
+  const history = useHistory();
+  const { invoices, setInvoices, lastInvoiceNumber, setLastInvoiceNumber } =
+    useContext(AppContext);
+
   const [customers, setCustomers] = useState([]);
   const [products, setProducts] = useState([]);
   const [inventory, setInventory] = useState([]);
+
+  const [customer, setCustomer] = useState("");
   const [items, setItems] = useState([]);
+
+  const [currentItem, setCurrentItem] = useState({
+    productId: "",
+    batchId: "",
+    quantity: "",
+  });
 
   const [snackbar, setSnackbar] = useState({
     open: false,
@@ -68,277 +67,233 @@ const CreateInvoice = () => {
     severity: "error",
   });
 
-  const ini = {
-    customer: "",
-    product: "",
-    batch: "",
-    quantity: "",
-  };
+  /* ---------------- fetch APIs ---------------- */
 
   useEffect(() => {
     axios
-      .get("https://generateapi.techsnack.online/api/customers", {
-        headers: {
-          Authorization: "0xboU7GLQsRBYLkq",
-        },
-      })
+      .get("https://generateapi.techsnack.online/api/customers", API_HEADER)
       .then((res) => setCustomers(res.data.Data));
+
     axios
-      .get("https://generateapi.techsnack.online/api/products", {
-        headers: {
-          Authorization: "0xboU7GLQsRBYLkq",
-        },
-      })
+      .get("https://generateapi.techsnack.online/api/products", API_HEADER)
       .then((res) => setProducts(res.data.Data));
+
     axios
-      .get("https://generateapi.techsnack.online/api/inventories", {
-        headers: {
-          Authorization: "0xboU7GLQsRBYLkq",
-        },
-      })
+      .get("https://generateapi.techsnack.online/api/inventories", API_HEADER)
       .then((res) => setInventory(res.data.Data));
   }, []);
 
-  const fetchItems = () => {
-    axios
-      .get("https://generateapi.techsnack.online/api/item", {
-        headers: {
-          Authorization: "0xboU7GLQsRBYLkq",
-        },
-      })
-      .then((res) => setItems(res.data.Data))
-      .catch(() =>
-        setSnackbar({
-          open: true,
-          message: "Failed to fetch items",
-          severity: "error",
-        })
-      );
+  /* ---------------- handlers ---------------- */
+
+  const handleItemChange = (e) => {
+    setCurrentItem({ ...currentItem, [e.target.name]: e.target.value });
   };
 
-  useEffect(() => {
-    fetchItems();
-  }, []);
+  const addItem = () => {
+    const { productId, batchId, quantity } = currentItem;
 
-  const handleData = (values, { resetForm }) => {
-    const inventoryData = inventory.find((i) => i._id === values.batch);
-
-    if (!inventoryData) {
-      setSnackbar({
+    if (!productId || !batchId || !quantity) {
+      return setSnackbar({
         open: true,
-        message: "Invalid batch selected",
+        message: "Product, Batch and Quantity are required",
         severity: "error",
       });
-      return;
     }
 
-    if (values.quantity > inventoryData.quantity) {
-      setSnackbar({
+    const product = products.find((p) => p._id === productId);
+    const batch = inventory.find((i) => i._id === currentItem.batchId);
+
+    if (quantity > batch.quantity) {
+      return setSnackbar({
         open: true,
-        message: `Stock available: ${inventoryData.quantity}`,
+        message: `Stock available: ${batch.quantity}`,
         severity: "error",
       });
-      return;
     }
 
-    axios
-      .post(
-        "https://generateapi.techsnack.online/api/item",
-        {
-          customer: values.customer,
-          product: values.product,
-          batch: values.batch,
-          quantity: values.quantity,
-        },
-        {
-          headers: {
-            Authorization: "0xboU7GLQsRBYLkq",
-          },
-        }
-      )
-      .then(() => {
-        fetchItems();
-        resetForm();
-        setSnackbar({
-          open: true,
-          message: "Item added successfully",
-          severity: "success",
-        });
-      })
-      .catch(() =>
-        setSnackbar({
-          open: true,
-          message: "Failed to add item",
-          severity: "error",
-        })
-      );
+    const price = product.price;
+    const tax = product.tax || 0;
+    const total = price * quantity;
+
+    setItems((prev) => [
+      ...prev,
+      {
+        productId,
+        productName: product.name,
+        batchName: batch.batch,
+        quantity: Number(quantity),
+        price,
+        tax,
+        total,
+      },
+    ]);
+
+    setCurrentItem({ productId: "", batchId: "", quantity: "" });
   };
 
-  const enrichedItems = items.map((i) => {
-    const product = products.find((p) => p._id === i.product);
-    const batch = inventory.find((b) => b._id === i.batch);
-    const price = product?.price || 0;
-    const total = price * i.quantity;
+  /* ---------------- calculations ---------------- */
 
-    return {
-      ...i,
-      productName: product?.name,
-      batchName: batch?.batch,
-      price,
-      total,
-    };
-  });
-
-  const subTotal = enrichedItems.reduce((s, i) => s + i.total, 0);
-  const gstAmount = subTotal * 0.18;
+  const subTotal = items.reduce((s, i) => s + i.total, 0);
+  const gstAmount = items.reduce((s, i) => s + (i.total * i.tax) / 100, 0);
   const grandTotal = subTotal + gstAmount;
 
+  /* ---------------- save invoice ---------------- */
+
+  const saveInvoice = () => {
+    if (!customer || items.length === 0) {
+      return setSnackbar({
+        open: true,
+        message: "Customer and items required",
+        severity: "error",
+      });
+    }
+
+    const newInvNo = lastInvoiceNumber + 1;
+
+    const invoice = {
+      invoiceNumber: `INV-${String(newInvNo).padStart(4, "0")}`,
+      customer,
+      date: new Date().toLocaleDateString(),
+      items,
+      subTotal,
+      gstAmount,
+      grandTotal,
+    };
+
+    setInvoices([...invoices, invoice]);
+    setLastInvoiceNumber(newInvNo);
+    history.push("/invoices");
+  };
+
+  /* ---------------- UI ---------------- */
+
   return (
-    <>
-      <Box sx={{ py: "60px", background: "#0b1220" }}>
-        <Container maxWidth="md">
-          <Typography variant="h5" sx={{ color: "#fff", mb: 2 }}>
-            Create Invoice
-          </Typography>
+    <Box sx={{ py: "60px", background: "#0b1220" }}>
+      <Container maxWidth="md">
+        <Typography variant="h5" sx={{ color: "#fff", mb: 2 }}>
+          Create Invoice
+        </Typography>
 
-          <Paper
-            sx={{
-              p: 3,
-              mb: 4,
-              background: glassBg,
-              border: `1px solid ${glassBorder}`,
-              boxShadow: glowTeal,
-            }}
-          >
-            <Formik initialValues={ini} onSubmit={handleData}>
-              {({ values }) => (
-                <Form>
-                  <Stack spacing={2}>
-                    <Field
-                      name="customer"
-                      label="Customer"
-                      as={TextField}
-                      select
-                      fullWidth
-                      sx={fieldSx}
-                    >
-                      <MenuItem value="">Select Customer</MenuItem>
-                      {customers.map((c) => (
-                        <MenuItem key={c._id} value={c._id}>
-                          {c.name}
-                        </MenuItem>
-                      ))}
-                    </Field>
+        {/* Customer */}
+        <Paper sx={{ p: 3, mb: 3, background: glassBg, boxShadow: glowTeal }}>
+          <FormControl fullWidth sx={textFieldStyle}>
+            <InputLabel>Customer</InputLabel>
+            <Select
+              value={customer}
+              onChange={(e) => setCustomer(e.target.value)}
+            >
+              {customers.map((c) => (
+                <MenuItem key={c._id} value={c.name}>
+                  {c.organization} ({c.name})
+                </MenuItem>
+              ))}
+            </Select>
+          </FormControl>
+        </Paper>
 
-                    <Field
-                      name="product"
-                      label="Product"
-                      as={TextField}
-                      select
-                      fullWidth
-                      sx={fieldSx}
-                    >
-                      <MenuItem value="">Select Product</MenuItem>
-                      {products.map((p) => (
-                        <MenuItem key={p._id} value={p._id}>
-                          {p.name}
-                        </MenuItem>
-                      ))}
-                    </Field>
+        {/* Add Item */}
+        <Paper sx={{ p: 3, mb: 3, background: glassBg, boxShadow: glowTeal }}>
+          <FormControl fullWidth sx={{ mb: 2, ...textFieldStyle }}>
+            <InputLabel>Product</InputLabel>
+            <Select
+              name="productId"
+              value={currentItem.productId}
+              onChange={handleItemChange}
+            >
+              {products.map((p) => (
+                <MenuItem key={p._id} value={p._id}>
+                  {p.name}
+                </MenuItem>
+              ))}
+            </Select>
+          </FormControl>
 
-                    <Field
-                      name="batch"
-                      label="Batch"
-                      as={TextField}
-                      select
-                      fullWidth
-                      sx={fieldSx}
-                    >
-                      <MenuItem value="">Select Batch</MenuItem>
-                      {inventory
-                        .filter((i) => i.product === values.product)
-                        .map((i) => (
-                          <MenuItem key={i._id} value={i._id}>
-                            {i.batch} (Exp: {i.expiry})
-                          </MenuItem>
-                        ))}
-                    </Field>
-
-                    <Field
-                      name="quantity"
-                      type="number"
-                      label="Quantity"
-                      as={TextField}
-                      fullWidth
-                      sx={fieldSx}
-                    />
-
-                    <Button
-                      type="submit"
-                      variant="contained"
-                      sx={{
-                        background: "linear-gradient(90deg,#00e5ff,#1de9b6)",
-                        color: "#000",
-                      }}
-                    >
-                      Add Item
-                    </Button>
-                  </Stack>
-                </Form>
-              )}
-            </Formik>
-          </Paper>
-
-          <TableContainer
-            component={Paper}
-            sx={{ background: glassBg, boxShadow: glowCyan }}
-          >
-            <Table>
-              <TableHead>
-                <TableRow>
-                  <TableCell sx={{ color: "#00e5ff" }}>Product</TableCell>
-                  <TableCell sx={{ color: "#00e5ff" }}>Batch</TableCell>
-                  <TableCell sx={{ color: "#00e5ff" }}>Qty</TableCell>
-                  <TableCell sx={{ color: "#00e5ff" }}>Price</TableCell>
-                  <TableCell sx={{ color: "#00e5ff" }}>Total</TableCell>
-                </TableRow>
-              </TableHead>
-              <TableBody>
-                {enrichedItems.map((i) => (
-                  <TableRow key={i._id}>
-                    <TableCell sx={{ color: "#fff" }}>
-                      {i.productName}
-                    </TableCell>
-                    <TableCell sx={{ color: "#fff" }}>{i.batchName}</TableCell>
-                    <TableCell sx={{ color: "#fff" }}>{i.quantity}</TableCell>
-                    <TableCell sx={{ color: "#fff" }}>{i.price}</TableCell>
-                    <TableCell sx={{ color: "#fff" }}>{i.total}</TableCell>
-                  </TableRow>
+          <FormControl fullWidth sx={{ mb: 2, ...textFieldStyle }}>
+            <InputLabel>Batch</InputLabel>
+            <Select
+              name="batchId"
+              value={currentItem.batchId}
+              onChange={handleItemChange}
+            >
+              {inventory
+                .filter((i) => i.product?._id === currentItem.productId)
+                .map((i) => (
+                  <MenuItem key={i._id} value={i._id}>
+                    {i.batch} (Stock: {i.quantity})
+                  </MenuItem>
                 ))}
-              </TableBody>
-            </Table>
-          </TableContainer>
+            </Select>
+          </FormControl>
 
-          <Typography sx={{ color: "#fff", mt: 2 }}>
-            Sub Total: ₹{subTotal}
-          </Typography>
-          <Typography sx={{ color: "#fff" }}>
-            GST (18%): ₹{gstAmount}
-          </Typography>
-          <Typography variant="h6" sx={{ color: "#fff" }}>
-            Grand Total: ₹{grandTotal}
-          </Typography>
-        </Container>
+          <TextField
+            fullWidth
+            label="Quantity"
+            name="quantity"
+            type="number"
+            value={currentItem.quantity}
+            onChange={handleItemChange}
+            sx={textFieldStyle}
+          />
 
-        <Snackbar
-          open={snackbar.open}
-          autoHideDuration={3000}
-          onClose={() => setSnackbar({ ...snackbar, open: false })}
+          <Button sx={{ mt: 2 }} variant="contained" onClick={addItem}>
+            Add Item
+          </Button>
+        </Paper>
+
+        {/* Table */}
+        <Paper sx={{ background: glassBg, boxShadow: glowCyan }}>
+          <Table>
+            <TableHead>
+              <TableRow>
+                <TableCell sx={{ color: "#00e5ff" }}>Product</TableCell>
+                <TableCell sx={{ color: "#00e5ff" }}>Batch</TableCell>
+                <TableCell sx={{ color: "#00e5ff" }}>Qty</TableCell>
+                <TableCell sx={{ color: "#00e5ff" }}>Price</TableCell>
+                <TableCell sx={{ color: "#00e5ff" }}>Total</TableCell>
+              </TableRow>
+            </TableHead>
+            <TableBody>
+              {items.map((i, idx) => (
+                <TableRow key={idx}>
+                  <TableCell sx={{ color: "#fff" }}>{i.productName}</TableCell>
+                  <TableCell sx={{ color: "#fff" }}>{i.batchName}</TableCell>
+                  <TableCell sx={{ color: "#fff" }}>{i.quantity}</TableCell>
+                  <TableCell sx={{ color: "#fff" }}>{i.price}</TableCell>
+                  <TableCell sx={{ color: "#fff" }}>{i.total}</TableCell>
+                </TableRow>
+              ))}
+            </TableBody>
+          </Table>
+        </Paper>
+
+        <Typography sx={{ color: "#fff", mt: 2 }}>
+          Sub Total: ₹{subTotal.toFixed(2)}
+        </Typography>
+        <Typography sx={{ color: "#fff" }}>
+          GST: ₹{gstAmount.toFixed(2)}
+        </Typography>
+        <Typography variant="h6" sx={{ color: "#fff" }}>
+          Grand Total: ₹{grandTotal.toFixed(2)}
+        </Typography>
+
+        <Button
+          sx={{ mt: 2 }}
+          variant="contained"
+          color="success"
+          onClick={saveInvoice}
         >
-          <Alert severity={snackbar.severity}>{snackbar.message}</Alert>
-        </Snackbar>
-      </Box>
-    </>
+          Save Invoice
+        </Button>
+      </Container>
+
+      <Snackbar
+        open={snackbar.open}
+        autoHideDuration={3000}
+        onClose={() => setSnackbar({ ...snackbar, open: false })}
+      >
+        <Alert severity={snackbar.severity}>{snackbar.message}</Alert>
+      </Snackbar>
+    </Box>
   );
 };
 
