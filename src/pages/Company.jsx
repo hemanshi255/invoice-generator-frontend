@@ -1,26 +1,10 @@
 // ==src/pages/Company.jsx===
 
 import { useState, useEffect } from "react";
-import {
-  Container,
-  TextField,
-  MenuItem,
-  Button,
-  Stack,
-  Typography,
-  Table,
-  TableBody,
-  TableCell,
-  TableHead,
-  TableRow,
-  Alert,
-  Snackbar,
-  Paper,
-} from "@mui/material";
+import { Container, TextField, Stack, Typography, Paper } from "@mui/material";
 import Box from "@mui/material/Box";
 import { Formik, Form, Field } from "formik";
 import axios from "axios";
-import { TableContainer } from "@mui/material";
 
 const fieldSx = {
   "& .MuiInputBase-input": {
@@ -73,6 +57,23 @@ const glowCyan = "0 0 22px rgba(0,229,255,0.45)";
 const glowTeal = "0 0 22px rgba(29,233,182,0.45)";
 
 const Company = () => {
+  const [profile, setProfile] = useState([]);
+
+  useEffect(() => {
+    axios
+      .get("https://generateapi.techsnack.online/api/profile", {
+        headers: {
+          Authorization: "0xboU7GLQsRBYLkq",
+        },
+      })
+      .then((res) => {
+        setProfile(res.data.Data);
+      })
+      .catch((error) => {
+        console.log(error);
+      });
+  }, [setProfile]);
+
   return (
     <>
       <Box
@@ -91,7 +92,7 @@ const Company = () => {
               mb: 2,
             }}
           >
-            Inventory
+            ChemLedge Solution
           </Typography>
 
           {/* ---inventory-form--- */}
@@ -116,7 +117,7 @@ const Company = () => {
                 mb: 2,
               }}
             >
-              Add Inventory
+              Profile
             </Typography>
 
             <Form>

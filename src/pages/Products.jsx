@@ -81,16 +81,20 @@ const Products = () => {
     severity: "error",
   });
 
+  // --initial-value--
+
   const [ini, setIni] = useState({
     name: "",
     category: "",
     casNumber: "",
     price: "",
-    tax: "",
+    tax: "18",
     hazardLevel: "",
     safetyNotes: "",
   });
   const [editIndex, setEditIndex] = useState(null);
+
+  // --product-fetch [GET]---
 
   const fetchProducts = () => {
     axios
@@ -110,6 +114,8 @@ const Products = () => {
   useEffect(() => {
     fetchProducts();
   }, []);
+
+  // --handleData [PATCH & POST]--
 
   const handleData = (values, { resetForm }) => {
     if (!values.name || !values.price) {
@@ -168,6 +174,8 @@ const Products = () => {
     }
   };
 
+  // ---deleteData--
+
   const deleteData = (index) => {
     axios
       .delete("https://generateapi.techsnack.online/api/products/" + index, {
@@ -183,6 +191,8 @@ const Products = () => {
         console.log("Data not deleted");
       });
   };
+
+  // --editData--
 
   const editData = (index) => {
     const selectedUser = products.find((u) => u._id === index);
@@ -222,6 +232,7 @@ const Products = () => {
             Products
           </Typography>
           {/* ---product-form--- */}
+
           <Paper
             sx={{
               p: 3,
@@ -300,6 +311,7 @@ const Products = () => {
                       as={TextField}
                       fullWidth
                       sx={fieldSx}
+                      disabled
                     />
 
                     <Field
@@ -424,7 +436,9 @@ const Products = () => {
               </TableBody>
             </Table>
           </TableContainer>
+
           {/* ---snackbar--- */}
+
           <Snackbar
             open={snackbar.open}
             autoHideDuration={3000}

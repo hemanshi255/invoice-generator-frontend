@@ -52,7 +52,7 @@ const CreateInvoice = () => {
   const invoiceDate = new Date().toISOString().split("T")[0];
   const invoiceNo = "INV-" + Date.now().toString().slice(-6);
 
-  // ---------------- FETCH ----------------
+  // --inventories-API[GET]--
 
   useEffect(() => {
     axios
@@ -61,6 +61,8 @@ const CreateInvoice = () => {
       })
       .then((res) => setInventory(res.data.Data));
   }, []);
+
+  // --customers & products-API[GET]--
 
   useEffect(() => {
     axios
@@ -76,7 +78,8 @@ const CreateInvoice = () => {
       .then((res) => setProducts(res.data.Data));
   }, []);
 
-  // ---------------- HANDLERS ----------------
+  // --handleProductChange--
+
   const handleProductChange = (e) => {
     const pid = e.target.value;
     setProductId(pid);
@@ -97,6 +100,8 @@ const CreateInvoice = () => {
     setStockError("");
   };
 
+  // --handleQtyChange--
+
   const handleQtyChange = (e) => {
     const value = Number(e.target.value);
     setQty(value);
@@ -107,6 +112,8 @@ const CreateInvoice = () => {
       setStockError("");
     }
   };
+
+  // --addItem--
 
   const addItem = () => {
     if (!product || stockError) return;
@@ -125,13 +132,13 @@ const CreateInvoice = () => {
     setQty(1);
   };
 
-  // ---------------- CALCULATIONS ----------------
+  // --calculation--
 
   const subTotal = items.reduce((s, i) => s + i.total, 0);
   const gst = subTotal * 0.18;
   const grandTotal = subTotal + gst;
 
-  // ---------------- SAVE INVOICE ----------------
+  // --saveInvoice--
 
   const saveInvoice = () => {
     if (!customerId || items.length === 0) {
@@ -159,8 +166,6 @@ const CreateInvoice = () => {
         setCustomerId("");
       });
   };
-
-  // ---------------- UI ----------------
 
   return (
     <Box
@@ -239,14 +244,23 @@ const CreateInvoice = () => {
             <Button
               variant="outlined"
               onClick={addItem}
-              sx={{ borderColor: "#00e5ff", color: "#00e5ff" }}
+              sx={{
+                mt: 2,
+                fontWeight: 600,
+                color: "#000",
+                background: "linear-gradient(90deg, #00e5ff, #1de9b6)",
+                "&:hover": {
+                  background: "linear-gradient(90deg, #1de9b6, #00e5ff)",
+                },
+              }}
             >
               Add Item
             </Button>
           </Stack>
         </Paper>
 
-        {/* TABLE */}
+        {/* ---Invoice-Table-- */}
+
         <TableContainer
           component={Paper}
           sx={{
@@ -279,20 +293,26 @@ const CreateInvoice = () => {
           </Table>
         </TableContainer>
 
-        {/* TOTALS */}
+        {/* ---subTotal & gst & grandTotal--- */}
+
         <Box sx={{ mt: 2, color: "#fff" }}>
           <Typography>Subtotal: ₹{subTotal}</Typography>
           <Typography>GST (18%): ₹{gst}</Typography>
           <Typography fontWeight="bold">Grand Total: ₹{grandTotal}</Typography>
         </Box>
 
+        {/* --save INvoice-Btn-- */}
+
         <Button
           variant="contained"
           sx={{
-            mt: 3,
+            mt: 2,
             fontWeight: 600,
             color: "#000",
             background: "linear-gradient(90deg, #00e5ff, #1de9b6)",
+            "&:hover": {
+              background: "linear-gradient(90deg, #1de9b6, #00e5ff)",
+            },
           }}
           onClick={saveInvoice}
         >

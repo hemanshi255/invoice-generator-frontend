@@ -1,4 +1,6 @@
-import { useState, useEffect, useContext } from "react";
+// --src/pages/Login.jsx--
+
+import { useState, useContext } from "react";
 import {
   Container,
   TextField,
@@ -44,7 +46,7 @@ const fieldSx = {
   },
 };
 
-const Login = ({ onClose }) => {
+const Login = () => {
   const [isLoginForm, setIsLoginForm] = useState(true);
   const history = useHistory();
   const [snackbar, setSnackbar] = useState({
@@ -52,7 +54,7 @@ const Login = ({ onClose }) => {
     message: "",
     severity: "error",
   });
-  const { isLoggedIn, setIsLoggedIn } = useContext(AppContext);
+  const { setIsLoggedIn } = useContext(AppContext);
 
   const handleLogin = async (values) => {
     if (values.email !== "admin@gmail.com" || values.password !== "admin123") {
@@ -120,8 +122,6 @@ const Login = ({ onClose }) => {
         }}
       >
         <Container maxWidth="sm">
-          {/* ---login-form--- */}
-
           <Paper
             sx={{
               p: 4,
@@ -146,6 +146,8 @@ const Login = ({ onClose }) => {
               Login
             </Typography>
             {isLoginForm ? (
+              // --login-form--
+
               <Formik
                 enableReinitialize
                 initialValues={{ email: "", password: "" }}
@@ -214,6 +216,8 @@ const Login = ({ onClose }) => {
                 )}
               </Formik>
             ) : (
+              // --signUp-form--
+
               <Formik
                 enableReinitialize
                 initialValues={{ name: "", email: "", password: "" }}
@@ -278,7 +282,7 @@ const Login = ({ onClose }) => {
         </Container>
       </Box>
 
-      {/* --snackbar [invalid credential]-- */}
+      {/* --snackbar-- */}
 
       <Snackbar
         open={snackbar.open}

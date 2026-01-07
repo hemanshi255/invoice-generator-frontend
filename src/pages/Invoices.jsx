@@ -1,6 +1,4 @@
-import { useContext } from "react";
-import { AppContext } from "../context/AppContext";
-import { useParams, useHistory } from "react-router-dom";
+import { useEffect, useState } from "react";
 import {
   Container,
   Typography,
@@ -10,28 +8,36 @@ import {
   TableCell,
   TableBody,
   Paper,
-  Button,
-  Divider,
 } from "@mui/material";
 import Box from "@mui/material/Box";
+import axios from "axios";
+import { TableContainer } from "@mui/material";
 
 const glassBg = "rgba(255,255,255,0.04)";
 const glassBorder = "rgba(0,229,255,0.25)";
 const glowCyan = "0 0 22px rgba(0,229,255,0.45)";
-const glowTeal = "0 0 22px rgba(29,233,182,0.45)";
 
-const Invoice = () => {
-  const { invoices } = useContext(AppContext);
-  const { index } = useParams();
-  const history = useHistory();
+const Invoices = () => {
+  const [invoices, setInvoices] = useState([]);
 
-  const invoice = invoices[index];
+  const fetchInvoices = () => {
+    axios
+      .get("https://generateapi.techsnack.online/api/invoices", {
+        headers: {
+          Authorization: "0xboU7GLQsRBYLkq",
+        },
+      })
+      .then((res) => {
+        setInvoices(res.data.Data);
+      })
+      .catch((err) => {
+        console.log("Invoice fetch error", err);
+      });
+  };
 
-  if (!invoice) {
-    return (
-      <Typography sx={{ color: "#fff", p: 4 }}>Invoice not found</Typography>
-    );
-  }
+  useEffect(() => {
+    fetchInvoices();
+  }, []);
 
   return (
     <Box
@@ -39,91 +45,94 @@ const Invoice = () => {
         py: "60px",
         background:
           "radial-gradient(circle at top, rgba(0,229,255,0.08), transparent 40%), #0b1220",
-        minHeight: "87vh",
+        minHeight: "100vh",
       }}
     >
-      <Container maxWidth="md">
-        <Button
-          onClick={() => history.push("/invoices")}
-          sx={{ mb: 2, color: "#00e5ff" }}
-        >
-          ← Back to Invoices
-        </Button>
+      <Container maxWidth="lg">
+        <Typography variant="h5" gutterBottom sx={{ color: "#fff", mb: 2 }}>
+          Invoices
+        </Typography>
 
-        <Paper
+        {/* ===== Invoice Table ===== */}
+
+        <TableContainer
+          component={Paper}
           sx={{
-            p: 3,
             background: glassBg,
             backdropFilter: "blur(16px)",
             borderRadius: "18px",
             border: `1px solid ${glassBorder}`,
-            boxShadow: glowTeal,
-            color: "#fff",
+            boxShadow: glowCyan,
           }}
         >
-          {/* Header */}
-          <Typography variant="h5" gutterBottom>
-            Invoice #{invoice.invoiceNumber}
-          </Typography>
-
-          <Typography>
-            <strong>Customer:</strong>{" "}
-            <span style={{ textTransform: "capitalize" }}>
-              {invoice.customer}
-            </span>
-          </Typography>
-
-          <Typography>
-            <strong>Date:</strong> {invoice.date}
-          </Typography>
-
-          <Divider sx={{ my: 2, background: "#1de9b6" }} />
-
-          {/* Items Table */}
-          <Table>
+          <Table sx={{ background: "transparent" }}>
             <TableHead>
               <TableRow>
+                <TableCell sx={{ color: "#00e5ff" }}>Invoice No</TableCell>
+                <TableCell sx={{ color: "#00e5ff" }}>Customer</TableCell>
+                <TableCell sx={{ color: "#00e5ff" }}>Date</TableCell>
                 <TableCell sx={{ color: "#00e5ff" }}>Product</TableCell>
-                <TableCell sx={{ color: "#00e5ff" }}>Batch</TableCell>
                 <TableCell sx={{ color: "#00e5ff" }}>Qty</TableCell>
                 <TableCell sx={{ color: "#00e5ff" }}>Price</TableCell>
-                <TableCell sx={{ color: "#00e5ff" }}>Tax %</TableCell>
+                <TableCell sx={{ color: "#00e5ff" }}>SubTotal</TableCell>
+                <TableCell sx={{ color: "#00e5ff" }}>Tax</TableCell>
                 <TableCell sx={{ color: "#00e5ff" }}>Total</TableCell>
               </TableRow>
             </TableHead>
 
             <TableBody>
-              {invoice.items.map((item, i) => (
-                <TableRow key={i}>
+              {invoices.map((inv) => (
+                <TableRow key={inv._id} hover>
                   <TableCell sx={{ color: "#fff" }}>
-                    {item.productName}
+                    {inv.invoiceNumber}
                   </TableCell>
-                  <TableCell sx={{ color: "#fff" }}>{item.batch}</TableCell>
-                  <TableCell sx={{ color: "#fff" }}>{item.quantity}</TableCell>
-                  <TableCell sx={{ color: "#fff" }}>₹{item.price}</TableCell>
-                  <TableCell sx={{ color: "#fff" }}>{item.tax}%</TableCell>
-                  <TableCell sx={{ color: "#fff" }}>₹{item.total}</TableCell>
+
+                  <TableCell
+                    sx={{ color: "#fff", textTransform: "capitalize" }}
+                  >
+                    {inv.customer?.name}
+                  </TableCell>
+
+                  <TableCell sx={{ color: "#fff" }}>{inv.date}</TableCell>
+
+                  <TableCell
+                    sx={{ color: "#fff", textTransform: "capitalize" }}
+                  >
+                    {inv.product?.name}
+                  </TableCell>
+
+                  <TableCell sx={{ color: "#fff" }}>{inv.quantity}</TableCell>
+
+                  <TableCell sx={{ color: "#fff" }}>₹{inv.price}</TableCell>
+
+                  <TableCell sx={{ color: "#fff" }}>₹{inv.subTotal}</TableCell>
+
+                  <TableCell sx={{ color: "#fff" }}>{inv.tax}%</TableCell>
+
+                  <TableCell
+                    sx={{
+                      color: "#1de9b6",
+                      fontWeight: 600,
+                    }}
+                  >
+                    ₹{inv.total}
+                  </TableCell>
                 </TableRow>
               ))}
+
+              {invoices.length === 0 && (
+                <TableRow>
+                  <TableCell colSpan={9} align="center" sx={{ color: "#aaa" }}>
+                    No invoices found
+                  </TableCell>
+                </TableRow>
+              )}
             </TableBody>
           </Table>
-
-          {/* Totals */}
-          <Box sx={{ mt: 3, textAlign: "right" }}>
-            <Typography>
-              <strong>Sub Total:</strong> ₹
-              {invoice.items.reduce((s, i) => s + i.total, 0)}
-            </Typography>
-
-            <Typography variant="h6" sx={{ mt: 1 }}>
-              <strong>Grand Total:</strong> ₹
-              {invoice.items.reduce((s, i) => s + i.total, 0)}
-            </Typography>
-          </Box>
-        </Paper>
+        </TableContainer>
       </Container>
     </Box>
   );
 };
 
-export default Invoice;
+export default Invoices;

@@ -76,6 +76,8 @@ const Inventory = () => {
   const [inventory, setInventory] = useState([]);
   const [products, setProducts] = useState([]);
 
+  // --initialValues--
+
   const [ini, setIni] = useState({
     product: "",
     batch: "",
@@ -91,6 +93,8 @@ const Inventory = () => {
     severity: "error",
   });
 
+  // --products-API[GET]--
+
   useEffect(() => {
     axios
       .get("https://generateapi.techsnack.online/api/products", {
@@ -105,6 +109,8 @@ const Inventory = () => {
         console.log(error);
       });
   }, [setProducts]);
+
+  // --Inventory-fetch[GET]--
 
   const fetchInventory = () => {
     axios
@@ -124,6 +130,8 @@ const Inventory = () => {
   useEffect(() => {
     fetchInventory();
   }, []);
+
+  // --handleData [PATCH & POST]--
 
   const handleData = (values, { resetForm }) => {
     if (!values.product || !values.batch || !values.quantity) {
@@ -180,6 +188,8 @@ const Inventory = () => {
     }
   };
 
+  // --deleteData--
+
   const deleteData = (index) => {
     axios
       .delete("https://generateapi.techsnack.online/api/inventories/" + index, {
@@ -195,6 +205,8 @@ const Inventory = () => {
         console.log("Data not deleted");
       });
   };
+
+  // --editData--
 
   const editData = (index) => {
     const selectedUser = inventory.find((u) => u._id === index);
@@ -231,7 +243,9 @@ const Inventory = () => {
           >
             Inventory
           </Typography>
+
           {/* ---inventory-form--- */}
+
           <Paper
             sx={{
               p: 3,

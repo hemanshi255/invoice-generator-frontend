@@ -4,7 +4,6 @@ import { useState, useEffect } from "react";
 import {
   Container,
   TextField,
-  MenuItem,
   Button,
   Stack,
   Typography,
@@ -81,6 +80,8 @@ const Customers = () => {
     severity: "error",
   });
 
+  // --initialValues--
+
   const [ini, setIni] = useState({
     name: "",
     organization: "",
@@ -88,6 +89,8 @@ const Customers = () => {
     gst: "",
   });
   const [editIndex, setEditIndex] = useState(null);
+
+  // --customers-fetch [GET]--
 
   const fetchCustomers = () => {
     axios
@@ -107,6 +110,8 @@ const Customers = () => {
   useEffect(() => {
     fetchCustomers();
   }, []);
+
+  // ---handleData [PATCH & POST]---
 
   const handleData = (values, { resetForm }) => {
     if (!values.name || !values.phone) {
@@ -163,6 +168,8 @@ const Customers = () => {
     }
   };
 
+  // ---deleteData--
+
   const deleteData = (index) => {
     axios
       .delete("https://generateapi.techsnack.online/api/customers/" + index, {
@@ -178,6 +185,8 @@ const Customers = () => {
         console.log("Data not deleted");
       });
   };
+
+  // ---editData---
 
   const editData = (index) => {
     const selectedUser = customers.find((u) => u._id === index);
@@ -212,7 +221,9 @@ const Customers = () => {
           >
             Customers
           </Typography>
-          {/* ---product-form--- */}
+
+          {/* ---customer-form--- */}
+
           <Paper
             sx={{
               p: 3,
@@ -301,7 +312,7 @@ const Customers = () => {
             Product List
           </Typography>
 
-          {/* ---product-list-table--- */}
+          {/* ---customer-list-table--- */}
 
           <TableContainer
             component={Paper}
