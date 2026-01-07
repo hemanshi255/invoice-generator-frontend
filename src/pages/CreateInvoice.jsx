@@ -1,298 +1,304 @@
-import { useEffect, useState, useContext } from "react";
+import { useEffect, useState } from "react";
 import {
   Container,
+  Typography,
   TextField,
-  FormControl,
-  InputLabel,
-  Select,
   MenuItem,
   Button,
-  Typography,
   Table,
   TableHead,
   TableRow,
   TableCell,
   TableBody,
-  Snackbar,
-  Alert,
   Paper,
+  Stack,
+  Box,
 } from "@mui/material";
-import Box from "@mui/material/Box";
 import axios from "axios";
-import { AppContext } from "../context/AppContext";
-import { useHistory } from "react-router-dom";
+import { TableContainer } from "@mui/material";
 
-/* ---------------- styles ---------------- */
-
-const textFieldStyle = {
-  "& .MuiInputBase-input": { color: "#a8a7a7ff" },
-  "& .MuiInputLabel-root": { color: "#00e5ff" },
-  "& .MuiOutlinedInput-root fieldset": {
-    borderColor: "#1de9b6",
-  },
-};
+const API_KEY = "0xboU7GLQsRBYLkq";
 
 const glassBg = "rgba(255,255,255,0.04)";
 const glassBorder = "rgba(0,229,255,0.25)";
 const glowCyan = "0 0 22px rgba(0,229,255,0.45)";
 const glowTeal = "0 0 22px rgba(29,233,182,0.45)";
 
-const API_HEADER = {
-  headers: { Authorization: "0xboU7GLQsRBYLkq" },
+const fieldSx = {
+  "& .MuiInputBase-input": {
+    color: "#d1d0d0ff",
+    WebkitTextFillColor: "#d1d0d0ff",
+  },
+  "& .MuiOutlinedInput-root fieldset": {
+    borderColor: "#1de9b6",
+  },
+  "& .MuiInputLabel-root": {
+    color: "#00e5ff",
+  },
 };
 
-/* ---------------- component ---------------- */
-
 const CreateInvoice = () => {
-  const history = useHistory();
-  const { invoices, setInvoices, lastInvoiceNumber, setLastInvoiceNumber } =
-    useContext(AppContext);
-
   const [customers, setCustomers] = useState([]);
   const [products, setProducts] = useState([]);
   const [inventory, setInventory] = useState([]);
 
-  const [customer, setCustomer] = useState("");
+  const [customerId, setCustomerId] = useState("");
+  const [productId, setProductId] = useState("");
+  const [product, setProduct] = useState(null);
+  const [qty, setQty] = useState(1);
   const [items, setItems] = useState([]);
+  const [stockError, setStockError] = useState("");
 
-  const [currentItem, setCurrentItem] = useState({
-    productId: "",
-    batchId: "",
-    quantity: "",
-  });
+  const invoiceDate = new Date().toISOString().split("T")[0];
+  const invoiceNo = "INV-" + Date.now().toString().slice(-6);
 
-  const [snackbar, setSnackbar] = useState({
-    open: false,
-    message: "",
-    severity: "error",
-  });
-
-  /* ---------------- fetch APIs ---------------- */
+  // ---------------- FETCH ----------------
 
   useEffect(() => {
     axios
-      .get("https://generateapi.techsnack.online/api/customers", API_HEADER)
-      .then((res) => setCustomers(res.data.Data));
-
-    axios
-      .get("https://generateapi.techsnack.online/api/products", API_HEADER)
-      .then((res) => setProducts(res.data.Data));
-
-    axios
-      .get("https://generateapi.techsnack.online/api/inventories", API_HEADER)
+      .get("https://generateapi.techsnack.online/api/inventories", {
+        headers: { Authorization: API_KEY },
+      })
       .then((res) => setInventory(res.data.Data));
   }, []);
 
-  /* ---------------- handlers ---------------- */
+  useEffect(() => {
+    axios
+      .get("https://generateapi.techsnack.online/api/customers", {
+        headers: { Authorization: API_KEY },
+      })
+      .then((res) => setCustomers(res.data.Data));
 
-  const handleItemChange = (e) => {
-    setCurrentItem({ ...currentItem, [e.target.name]: e.target.value });
+    axios
+      .get("https://generateapi.techsnack.online/api/products", {
+        headers: { Authorization: API_KEY },
+      })
+      .then((res) => setProducts(res.data.Data));
+  }, []);
+
+  // ---------------- HANDLERS ----------------
+  const handleProductChange = (e) => {
+    const pid = e.target.value;
+    setProductId(pid);
+
+    const p = products.find((x) => x._id === pid);
+    setProduct(p);
+
+    const stockItem = inventory.find((i) => i.product?._id === pid);
+
+    const availableQty = stockItem ? stockItem.quantity : 0;
+
+    setProduct({
+      ...p,
+      availableQty,
+    });
+
+    setQty(1);
+    setStockError("");
+  };
+
+  const handleQtyChange = (e) => {
+    const value = Number(e.target.value);
+    setQty(value);
+
+    if (product && value > product.availableQty) {
+      setStockError(`Only ${product.availableQty} bottles available in stock`);
+    } else {
+      setStockError("");
+    }
   };
 
   const addItem = () => {
-    const { productId, batchId, quantity } = currentItem;
+    if (!product || stockError) return;
 
-    if (!productId || !batchId || !quantity) {
-      return setSnackbar({
-        open: true,
-        message: "Product, Batch and Quantity are required",
-        severity: "error",
-      });
-    }
-
-    const product = products.find((p) => p._id === productId);
-    const batch = inventory.find((i) => i._id === currentItem.batchId);
-
-    if (quantity > batch.quantity) {
-      return setSnackbar({
-        open: true,
-        message: `Stock available: ${batch.quantity}`,
-        severity: "error",
-      });
-    }
-
-    const price = product.price;
-    const tax = product.tax || 0;
-    const total = price * quantity;
-
-    setItems((prev) => [
-      ...prev,
-      {
-        productId,
-        productName: product.name,
-        batchName: batch.batch,
-        quantity: Number(quantity),
-        price,
-        tax,
-        total,
-      },
-    ]);
-
-    setCurrentItem({ productId: "", batchId: "", quantity: "" });
-  };
-
-  /* ---------------- calculations ---------------- */
-
-  const subTotal = items.reduce((s, i) => s + i.total, 0);
-  const gstAmount = items.reduce((s, i) => s + (i.total * i.tax) / 100, 0);
-  const grandTotal = subTotal + gstAmount;
-
-  /* ---------------- save invoice ---------------- */
-
-  const saveInvoice = () => {
-    if (!customer || items.length === 0) {
-      return setSnackbar({
-        open: true,
-        message: "Customer and items required",
-        severity: "error",
-      });
-    }
-
-    const newInvNo = lastInvoiceNumber + 1;
-
-    const invoice = {
-      invoiceNumber: `INV-${String(newInvNo).padStart(4, "0")}`,
-      customer,
-      date: new Date().toLocaleDateString(),
-      items,
-      subTotal,
-      gstAmount,
-      grandTotal,
+    const item = {
+      productId: product._id,
+      name: product.name,
+      price: product.price,
+      qty,
+      total: product.price * qty,
     };
 
-    setInvoices([...invoices, invoice]);
-    setLastInvoiceNumber(newInvNo);
-    history.push("/invoices");
+    setItems([...items, item]);
+    setProduct(null);
+    setProductId("");
+    setQty(1);
   };
 
-  /* ---------------- UI ---------------- */
+  // ---------------- CALCULATIONS ----------------
+
+  const subTotal = items.reduce((s, i) => s + i.total, 0);
+  const gst = subTotal * 0.18;
+  const grandTotal = subTotal + gst;
+
+  // ---------------- SAVE INVOICE ----------------
+
+  const saveInvoice = () => {
+    if (!customerId || items.length === 0) {
+      alert("Customer & Items required");
+      return;
+    }
+
+    const payload = {
+      invoiceNo,
+      customerId,
+      date: invoiceDate,
+      items,
+      subTotal,
+      gst,
+      total: grandTotal,
+    };
+
+    axios
+      .post("https://generateapi.techsnack.online/api/invoices", payload, {
+        headers: { Authorization: API_KEY },
+      })
+      .then(() => {
+        alert("Invoice Created");
+        setItems([]);
+        setCustomerId("");
+      });
+  };
+
+  // ---------------- UI ----------------
 
   return (
-    <Box sx={{ py: "60px", background: "#0b1220" }}>
+    <Box
+      sx={{
+        py: "60px",
+        background:
+          "radial-gradient(circle at top, rgba(0,229,255,0.08), transparent 40%), #0b1220",
+      }}
+    >
       <Container maxWidth="md">
         <Typography variant="h5" sx={{ color: "#fff", mb: 2 }}>
           Create Invoice
         </Typography>
 
-        {/* Customer */}
-        <Paper sx={{ p: 3, mb: 3, background: glassBg, boxShadow: glowTeal }}>
-          <FormControl fullWidth sx={textFieldStyle}>
-            <InputLabel>Customer</InputLabel>
-            <Select
-              value={customer}
-              onChange={(e) => setCustomer(e.target.value)}
+        <Paper
+          sx={{
+            p: 3,
+            mb: 4,
+            background: glassBg,
+            backdropFilter: "blur(16px)",
+            borderRadius: "18px",
+            border: `1px solid ${glassBorder}`,
+            boxShadow: glowTeal,
+          }}
+        >
+          <Stack spacing={2}>
+            <Typography sx={{ color: "#00e5ff" }}>
+              Invoice No: {invoiceNo}
+            </Typography>
+
+            <Typography sx={{ color: "#00e5ff" }}>
+              Date: {invoiceDate}
+            </Typography>
+
+            <TextField
+              select
+              label="Customer"
+              value={customerId}
+              onChange={(e) => setCustomerId(e.target.value)}
+              sx={fieldSx}
             >
               {customers.map((c) => (
-                <MenuItem key={c._id} value={c.name}>
-                  {c.organization} ({c.name})
+                <MenuItem key={c._id} value={c._id}>
+                  {c.name}
                 </MenuItem>
               ))}
-            </Select>
-          </FormControl>
-        </Paper>
+            </TextField>
 
-        {/* Add Item */}
-        <Paper sx={{ p: 3, mb: 3, background: glassBg, boxShadow: glowTeal }}>
-          <FormControl fullWidth sx={{ mb: 2, ...textFieldStyle }}>
-            <InputLabel>Product</InputLabel>
-            <Select
-              name="productId"
-              value={currentItem.productId}
-              onChange={handleItemChange}
+            <TextField
+              select
+              label="Product"
+              value={productId}
+              onChange={handleProductChange}
+              sx={fieldSx}
             >
               {products.map((p) => (
                 <MenuItem key={p._id} value={p._id}>
-                  {p.name}
+                  {p.name} (Available:{" "}
+                  {inventory.find((i) => i.product?._id === p._id)?.quantity ||
+                    0}
+                  )
                 </MenuItem>
               ))}
-            </Select>
-          </FormControl>
+            </TextField>
 
-          <FormControl fullWidth sx={{ mb: 2, ...textFieldStyle }}>
-            <InputLabel>Batch</InputLabel>
-            <Select
-              name="batchId"
-              value={currentItem.batchId}
-              onChange={handleItemChange}
+            <TextField
+              type="number"
+              label="Quantity"
+              value={qty}
+              onChange={handleQtyChange}
+              sx={fieldSx}
+            />
+
+            {stockError && <Typography color="error">{stockError}</Typography>}
+
+            <Button
+              variant="outlined"
+              onClick={addItem}
+              sx={{ borderColor: "#00e5ff", color: "#00e5ff" }}
             >
-              {inventory
-                .filter((i) => i.product?._id === currentItem.productId)
-                .map((i) => (
-                  <MenuItem key={i._id} value={i._id}>
-                    {i.batch} (Stock: {i.quantity})
-                  </MenuItem>
-                ))}
-            </Select>
-          </FormControl>
-
-          <TextField
-            fullWidth
-            label="Quantity"
-            name="quantity"
-            type="number"
-            value={currentItem.quantity}
-            onChange={handleItemChange}
-            sx={textFieldStyle}
-          />
-
-          <Button sx={{ mt: 2 }} variant="contained" onClick={addItem}>
-            Add Item
-          </Button>
+              Add Item
+            </Button>
+          </Stack>
         </Paper>
 
-        {/* Table */}
-        <Paper sx={{ background: glassBg, boxShadow: glowCyan }}>
+        {/* TABLE */}
+        <TableContainer
+          component={Paper}
+          sx={{
+            background: glassBg,
+            backdropFilter: "blur(16px)",
+            borderRadius: "18px",
+            border: `1px solid ${glassBorder}`,
+            boxShadow: glowCyan,
+          }}
+        >
           <Table>
             <TableHead>
               <TableRow>
                 <TableCell sx={{ color: "#00e5ff" }}>Product</TableCell>
-                <TableCell sx={{ color: "#00e5ff" }}>Batch</TableCell>
-                <TableCell sx={{ color: "#00e5ff" }}>Qty</TableCell>
                 <TableCell sx={{ color: "#00e5ff" }}>Price</TableCell>
+                <TableCell sx={{ color: "#00e5ff" }}>Qty</TableCell>
                 <TableCell sx={{ color: "#00e5ff" }}>Total</TableCell>
               </TableRow>
             </TableHead>
             <TableBody>
               {items.map((i, idx) => (
                 <TableRow key={idx}>
-                  <TableCell sx={{ color: "#fff" }}>{i.productName}</TableCell>
-                  <TableCell sx={{ color: "#fff" }}>{i.batchName}</TableCell>
-                  <TableCell sx={{ color: "#fff" }}>{i.quantity}</TableCell>
+                  <TableCell sx={{ color: "#fff" }}>{i.name}</TableCell>
                   <TableCell sx={{ color: "#fff" }}>{i.price}</TableCell>
+                  <TableCell sx={{ color: "#fff" }}>{i.qty}</TableCell>
                   <TableCell sx={{ color: "#fff" }}>{i.total}</TableCell>
                 </TableRow>
               ))}
             </TableBody>
           </Table>
-        </Paper>
+        </TableContainer>
 
-        <Typography sx={{ color: "#fff", mt: 2 }}>
-          Sub Total: ₹{subTotal.toFixed(2)}
-        </Typography>
-        <Typography sx={{ color: "#fff" }}>
-          GST: ₹{gstAmount.toFixed(2)}
-        </Typography>
-        <Typography variant="h6" sx={{ color: "#fff" }}>
-          Grand Total: ₹{grandTotal.toFixed(2)}
-        </Typography>
+        {/* TOTALS */}
+        <Box sx={{ mt: 2, color: "#fff" }}>
+          <Typography>Subtotal: ₹{subTotal}</Typography>
+          <Typography>GST (18%): ₹{gst}</Typography>
+          <Typography fontWeight="bold">Grand Total: ₹{grandTotal}</Typography>
+        </Box>
 
         <Button
-          sx={{ mt: 2 }}
           variant="contained"
-          color="success"
+          sx={{
+            mt: 3,
+            fontWeight: 600,
+            color: "#000",
+            background: "linear-gradient(90deg, #00e5ff, #1de9b6)",
+          }}
           onClick={saveInvoice}
         >
           Save Invoice
         </Button>
       </Container>
-
-      <Snackbar
-        open={snackbar.open}
-        autoHideDuration={3000}
-        onClose={() => setSnackbar({ ...snackbar, open: false })}
-      >
-        <Alert severity={snackbar.severity}>{snackbar.message}</Alert>
-      </Snackbar>
     </Box>
   );
 };
