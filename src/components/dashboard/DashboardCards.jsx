@@ -1,12 +1,16 @@
 // src/components/dashboard/DashboardCards.jsx
 
-import React, { useContext } from "react";
+import React, { useState, useEffect } from "react";
 import { Grid, Paper, Typography, Box } from "@mui/material";
 import { AiOutlineProduct } from "react-icons/ai";
 import { MdOutlineInventory } from "react-icons/md";
 import { IoPersonAddOutline } from "react-icons/io5";
 import { LiaFileInvoiceDollarSolid } from "react-icons/lia";
 import dashboardTheme from "../../styles/DashboardTheme";
+import axios from "axios";
+
+const API = "https://generateapi.techsnack.online/api";
+
 const cards = [
   {
     label: "Total Products",
@@ -35,14 +39,64 @@ const cards = [
 ];
 
 const DashboardCards = () => {
-  //   const { products, inventory, customers, invoices } = useContext(AppContext);
+  const [counts, setCounts] = useState({
+    products: 0,
+    inventory: 0,
+    customers: 0,
+    invoices: 0,
+  });
 
-  //   const valueMap = {
-  //     products: products.length,
-  //     inventory: inventory.length,
-  //     customers: customers.length,
-  //     invoices: invoices.length,
-  //   };
+  useEffect(() => {
+    // Fetch products
+    axios
+      .get(`${API}/products`, {
+        headers: { Authorization: "0xboU7GLQsRBYLkq" },
+      })
+      .then((res) =>
+        setCounts((prev) => ({ ...prev, products: res.data.Data?.length || 0 }))
+      )
+      .catch(() => {});
+
+    // Fetch inventories
+    axios
+      .get(`${API}/inventories`, {
+        headers: { Authorization: "0xboU7GLQsRBYLkq" },
+      })
+      .then((res) =>
+        setCounts((prev) => ({
+          ...prev,
+          inventory: res.data.Data?.length || 0,
+        }))
+      )
+      .catch(() => {});
+
+    // Fetch customers
+    axios
+      .get(`${API}/customers`, {
+        headers: { Authorization: "0xboU7GLQsRBYLkq" },
+      })
+      .then((res) =>
+        setCounts((prev) => ({
+          ...prev,
+          customers: res.data.Data?.length || 0,
+        }))
+      )
+      .catch(() => {});
+
+    // Fetch invoices
+    axios
+      .get(`${API}/invoiced`, {
+        headers: { Authorization: "0xboU7GLQsRBYLkq" },
+      })
+      .then((res) =>
+        setCounts((prev) => ({ ...prev, invoices: res.data.Data?.length || 0 }))
+      )
+      .catch(() => {});
+  }, []);
+
+  useEffect(() => {
+    console.log(counts);
+  }, [counts]);
 
   return (
     <Grid container spacing={3}>
@@ -99,11 +153,11 @@ const DashboardCards = () => {
               variant="h4"
               sx={{
                 fontWeight: 800,
-                color: "#ffffff",
+                color: "#00e5ff",
                 textShadow: "0 0 10px rgba(0,229,255,0.35)",
               }}
             >
-              {/* {valueMap[card.valueKey]} */}
+              {String(counts[card.valueKey])}
             </Typography>
 
             <Typography
