@@ -21,6 +21,8 @@ import Box from "@mui/material/Box";
 import { Formik, Form, Field } from "formik";
 import axios from "axios";
 import { TableContainer } from "@mui/material";
+import { MdDelete } from "react-icons/md";
+import { MdEdit } from "react-icons/md";
 
 const fieldSx = {
   "& .MuiInputBase-input": {
@@ -405,7 +407,7 @@ const Products = () => {
                       <Button
                         variant="outlined"
                         color="primary"
-                        size="small"
+                        size="large"
                         onClick={() => editData(p._id)}
                         sx={{
                           borderColor: "#00e5ff",
@@ -413,14 +415,14 @@ const Products = () => {
                           boxShadow: "0 0 12px rgba(0,229,255,0.45)",
                         }}
                       >
-                        EDIT
+                        <MdEdit />
                       </Button>
                     </TableCell>
                     <TableCell>
                       <Button
                         variant="outlined"
                         color="error"
-                        size="small"
+                        size="large"
                         onClick={() => deleteData(p._id)}
                         sx={{
                           borderColor: "#ff5252",
@@ -428,7 +430,7 @@ const Products = () => {
                           boxShadow: "0 0 12px rgba(255,82,82,0.45)",
                         }}
                       >
-                        DELETE
+                        <MdDelete />
                       </Button>
                     </TableCell>
                   </TableRow>

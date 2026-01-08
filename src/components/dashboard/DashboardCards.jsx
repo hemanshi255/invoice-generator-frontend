@@ -94,10 +94,6 @@ const DashboardCards = () => {
       .catch(() => {});
   }, []);
 
-  useEffect(() => {
-    console.log(counts);
-  }, [counts]);
-
   return (
     <Grid container spacing={3}>
       {cards.map((card) => (

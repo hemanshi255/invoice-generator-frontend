@@ -20,6 +20,8 @@ import Box from "@mui/material/Box";
 import { Formik, Form, Field } from "formik";
 import axios from "axios";
 import { TableContainer } from "@mui/material";
+import { MdDelete } from "react-icons/md";
+import { MdEdit } from "react-icons/md";
 
 const fieldSx = {
   "& .MuiInputBase-input": {
@@ -363,7 +365,7 @@ const Customers = () => {
                           boxShadow: "0 0 12px rgba(0,229,255,0.45)",
                         }}
                       >
-                        EDIT
+                        <MdEdit />
                       </Button>
                     </TableCell>
                     <TableCell>
@@ -378,7 +380,7 @@ const Customers = () => {
                           boxShadow: "0 0 12px rgba(255,82,82,0.45)",
                         }}
                       >
-                        DELETE
+                        <MdDelete />
                       </Button>
                     </TableCell>
                   </TableRow>

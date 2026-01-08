@@ -41,7 +41,7 @@ function AppRoutes() {
       <Route path="/create-invoice" component={CreateInvoice} />
       <Route path="/account" component={Company} />
       <Route path="/invoices" component={Invoices} />
-      <Route path="/invoices/:index" element={<InvoiceDetail />} />
+      <Route path="/invoices/:index" component={InvoiceDetail} />
 
       <Route
         path="/"

@@ -74,11 +74,16 @@ const Login = () => {
       );
 
       setIsLoggedIn(true);
+      setSnackbar({
+        open: true,
+        message: "Login Success",
+        severity: "success",
+      });
       history.push("/dashboard");
     } catch (err) {
       setSnackbar({
         open: true,
-        message: "Login failed",
+        message: "Login Failed",
         severity: "error",
       });
     }
@@ -92,11 +97,19 @@ const Login = () => {
         { headers: { Authorization: "0xboU7GLQsRBYLkq" } }
       );
 
-      alert("SignUp successfully");
+      setSnackbar({
+        open: true,
+        message: "Sign Up Success",
+        severity: "success",
+      });
       resetForm();
       setIsLoginForm(true);
     } catch (err) {
-      alert("SignUp failed");
+      setSnackbar({
+        open: true,
+        message: "Sign Up Failed",
+        severity: "error",
+      });
     }
   };
   return (

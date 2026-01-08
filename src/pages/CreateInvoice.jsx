@@ -15,6 +15,7 @@ import {
   TableBody,
   Paper,
   Alert,
+  Snackbar,
 } from "@mui/material";
 import axios from "axios";
 import { TableContainer } from "@mui/material";
@@ -26,6 +27,7 @@ const fieldSx = {
   },
   "& .MuiOutlinedInput-root": {
     borderRadius: "12px",
+    mb: 2,
     "& fieldset": {
       borderColor: "#1de9b6",
     },
@@ -69,12 +71,16 @@ const glassBorder = "rgba(0,229,255,0.25)";
 const glowCyan = "0 0 22px rgba(0,229,255,0.45)";
 const glowTeal = "0 0 22px rgba(29,233,182,0.45)";
 
-const API = "https://generateapi.techsnack.online/api";
-
 const CreateInvoice = () => {
   const [customers, setCustomers] = useState([]);
   const [products, setProducts] = useState([]);
   const [inventories, setInventories] = useState([]);
+
+  const [snackbar, setSnackbar] = useState({
+    open: false,
+    message: "",
+    severity: "error",
+  });
 
   const [customer, setCustomer] = useState("");
   const [product, setProduct] = useState("");
@@ -87,7 +93,7 @@ const CreateInvoice = () => {
   const invoiceNumber = `INV-${Date.now()}`;
   const date = new Date().toISOString().split("T")[0];
 
-  /* ---------------- FETCH DATA ---------------- */
+  // ---customers,products & inventories-API [GET]--
 
   useEffect(() => {
     axios
@@ -110,8 +116,6 @@ const CreateInvoice = () => {
       .then((res) => setInventories(res.data.Data));
   }, []);
 
-  /* ---------------- HELPERS ---------------- */
-
   const selectedProduct =
     Array.isArray(products) && product
       ? products.find((p) => p._id === product)
@@ -129,7 +133,8 @@ const CreateInvoice = () => {
         )
       : null;
 
-  /* ---------------- ADD ITEM ---------------- */
+  // ---addItem---
+
   const addItem = () => {
     if (!selectedProduct || !selectedInventory || !quantity) {
       setStockAlert("Please select product, batch and quantity");
@@ -166,7 +171,7 @@ const CreateInvoice = () => {
     setQuantity("");
   };
 
-  /* ---------------- TOTALS ---------------- */
+  // ---total-calculation---
 
   const subTotal = items.reduce(
     (sum, item) => sum + item.price * item.quantity,
@@ -180,7 +185,7 @@ const CreateInvoice = () => {
 
   const grandTotal = subTotal + gstAmount;
 
-  /* ---------------- SAVE INVOICE ---------------- */
+  // ---saveInvoice---
 
   const saveInvoice = async () => {
     if (!customer || items.length === 0) return;
@@ -204,13 +209,15 @@ const CreateInvoice = () => {
       }
     );
 
-    alert("Invoice Saved Successfully");
+    setSnackbar({
+      open: true,
+      message: "Invoiced Saved Successfully",
+      severity: "success",
+    });
 
     setCustomer("");
     setItems([]);
   };
-
-  /* ---------------- UI ---------------- */
 
   return (
     <Box
@@ -221,7 +228,7 @@ const CreateInvoice = () => {
       }}
     >
       <Container maxWidth="md">
-        <Typography variant="h5" sx={{ my: 3 }}>
+        <Typography variant="h5" sx={{ my: 3, color: "#fff" }}>
           Create Invoice
         </Typography>
         <Paper
@@ -294,7 +301,7 @@ const CreateInvoice = () => {
             {Array.isArray(productBatches) &&
               productBatches.map((inv) => (
                 <MenuItem key={inv._id} value={inv.batch}>
-                  {inv.batch} (Stock: {inv.quantity})
+                  {inv.batch} (Expiry: {inv.expiry})
                 </MenuItem>
               ))}
           </TextField>
@@ -328,7 +335,7 @@ const CreateInvoice = () => {
           </Button>
         </Paper>
 
-        {/* ITEMS TABLE */}
+        {/* ---ItemList-table--- */}
 
         <TableContainer
           component={Paper}
@@ -365,12 +372,15 @@ const CreateInvoice = () => {
           </Table>
         </TableContainer>
 
-        {/* TOTALS */}
+        {/* ---total--- */}
+
         <Box sx={{ textAlign: "right", mt: 3, color: "#fff" }}>
           <Typography>Sub Total: ₹{subTotal}</Typography>
           <Typography>GST: ₹{gstAmount}</Typography>
           <Typography variant="h6">Grand Total: ₹{grandTotal}</Typography>
         </Box>
+
+        {/* ---save Invoice-Btn--- */}
 
         <Button
           fullWidth
@@ -389,6 +399,23 @@ const CreateInvoice = () => {
         >
           Save Invoice
         </Button>
+
+        {/* ---snackbar--- */}
+
+        <Snackbar
+          open={snackbar.open}
+          autoHideDuration={3000}
+          onClose={() => setSnackbar({ ...snackbar, open: false })}
+          anchorOrigin={{ vertical: "top", horizontal: "center" }}
+        >
+          <Alert
+            onClose={() => setSnackbar({ ...snackbar, open: false })}
+            severity={snackbar.severity}
+            sx={{ width: "100%" }}
+          >
+            {snackbar.message}
+          </Alert>
+        </Snackbar>
       </Container>
     </Box>
   );

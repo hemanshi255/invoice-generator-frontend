@@ -15,9 +15,6 @@ import {
 import axios from "axios";
 import { useHistory } from "react-router-dom";
 
-const API = "https://generateapi.techsnack.online/api";
-
-/* ---------- THEME ---------- */
 const glassBg = "rgba(255,255,255,0.04)";
 const glassBorder = "rgba(0,229,255,0.25)";
 const glowCyan = "0 0 22px rgba(0,229,255,0.45)";
@@ -26,10 +23,11 @@ const Invoices = () => {
   const [invoices, setInvoices] = useState([]);
   const history = useHistory();
 
-  /* ---------- FETCH INVOICES ---------- */
+  // ---invoice-fetch [GET]---
+
   useEffect(() => {
     axios
-      .get(`${API}/invoiced`, {
+      .get("https://generateapi.techsnack.online/api/invoiced", {
         headers: { Authorization: "0xboU7GLQsRBYLkq" },
       })
       .then((res) => {
@@ -62,6 +60,8 @@ const Invoices = () => {
             overflowX: "auto",
           }}
         >
+          {/* ---Invoice-list-table--- */}
+
           <Table sx={{ background: "transparent" }}>
             <TableHead>
               <TableRow
@@ -70,7 +70,7 @@ const Invoices = () => {
                 }}
               >
                 <TableCell sx={{ color: "#00e5ff" }}>Invoice No</TableCell>
-                <TableCell sx={{ color: "#00e5ff" }}>Customer ID</TableCell>
+                <TableCell sx={{ color: "#00e5ff" }}>Customer Name</TableCell>
                 <TableCell sx={{ color: "#00e5ff" }}>Date</TableCell>
                 <TableCell sx={{ color: "#00e5ff" }}>Items</TableCell>
                 <TableCell sx={{ color: "#00e5ff" }}>Total (₹)</TableCell>

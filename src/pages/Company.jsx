@@ -1,10 +1,25 @@
-// ==src/pages/Company.jsx===
+// src/pages/CompanyProfile.jsx
 
-import { useState, useEffect } from "react";
-import { Container, TextField, Stack, Typography, Paper } from "@mui/material";
-import Box from "@mui/material/Box";
-import { Formik, Form, Field } from "formik";
+import { useEffect, useState, useContext } from "react";
+import {
+  Container,
+  Typography,
+  Paper,
+  TextField,
+  Button,
+  Box,
+  Alert,
+  Stack,
+} from "@mui/material";
 import axios from "axios";
+import { Formik, Form, Field } from "formik";
+import { AppContext } from "../context/AppContext";
+import { useHistory } from "react-router-dom";
+
+const glassBg = "rgba(255,255,255,0.04)";
+const glassBorder = "rgba(0,229,255,0.25)";
+const glowCyan = "0 0 22px rgba(0,229,255,0.45)";
+const glowTeal = "0 0 22px rgba(29,233,182,0.45)";
 
 const fieldSx = {
   "& .MuiInputBase-input": {
@@ -51,17 +66,27 @@ const fieldSx = {
   },
 };
 
-const glassBg = "rgba(255,255,255,0.04)";
-const glassBorder = "rgba(0,229,255,0.25)";
-const glowCyan = "0 0 22px rgba(0,229,255,0.45)";
-const glowTeal = "0 0 22px rgba(29,233,182,0.45)";
-
 const Company = () => {
-  const [profile, setProfile] = useState([]);
+  const [profile, setProfile] = useState({
+    name: "ChemLedge Solution",
+    gst: "HTR34RFD65WS3F",
+    email: "chemledge@gmail.com",
+    phone: "+91 78356 23943",
+    address: "Mumbai, Maharashtra, India",
+  });
+
+  const { setIsLoggedIn } = useContext(AppContext);
+  const history = useHistory();
+
+  const handleLogout = () => {
+    localStorage.removeItem("isLoggedIn");
+    setIsLoggedIn(false);
+    history.push("/login");
+  };
 
   useEffect(() => {
     axios
-      .get("https://generateapi.techsnack.online/api/profile", {
+      .get(" https://generateapi.techsnack.online/api/profile", {
         headers: {
           Authorization: "0xboU7GLQsRBYLkq",
         },
@@ -69,105 +94,111 @@ const Company = () => {
       .then((res) => {
         setProfile(res.data.Data);
       })
-      .catch((error) => {
-        console.log(error);
+      .catch((err) => {
+        console.log(err, "Failed to show profile");
       });
-  }, [setProfile]);
+  }, []);
 
   return (
-    <>
-      <Box
-        sx={{
-          py: "60px",
-          background:
-            "radial-gradient(circle at top, rgba(0,229,255,0.08), transparent 40%), #0b1220",
-        }}
-      >
-        <Container maxWidth="md">
-          <Typography
-            variant="h5"
-            gutterBottom
-            sx={{
-              color: "#fff",
-              mb: 2,
-            }}
+    <Box
+      sx={{
+        py: "60px",
+        background:
+          "radial-gradient(circle at top, rgba(0,229,255,0.08), transparent 40%), #0b1220",
+      }}
+    >
+      <Container maxWidth="sm">
+        <Typography
+          variant="h5"
+          gutterBottom
+          sx={{
+            color: "#fff",
+            mb: 2,
+          }}
+        >
+          Company Profile
+        </Typography>
+
+        <Paper
+          sx={{
+            p: 3,
+            mb: 4,
+            background: glassBg,
+            backdropFilter: "blur(16px)",
+            borderRadius: "18px",
+            border: `1px solid ${glassBorder}`,
+            boxShadow: glowTeal,
+          }}
+        >
+          <Formik enableReinitialize initialValues={profile}>
+            {({ values }) => (
+              <Form>
+                <Stack spacing={2}>
+                  <Field
+                    name="name"
+                    // label="Company Name"
+                    as={TextField}
+                    fullWidth
+                    sx={fieldSx}
+                    value={values.name}
+                    disabled
+                  />
+
+                  <Field
+                    name="gst"
+                    // label="GST Number"
+                    as={TextField}
+                    fullWidth
+                    sx={fieldSx}
+                    value={values.gst}
+                    disabled
+                  />
+
+                  <Field
+                    name="email"
+                    // label="Email"
+                    as={TextField}
+                    fullWidth
+                    sx={fieldSx}
+                    value={values.email}
+                    disabled
+                  />
+
+                  <Field
+                    name="phone"
+                    // label="Phone"
+                    as={TextField}
+                    fullWidth
+                    sx={fieldSx}
+                    value={values.phone}
+                    disabled
+                  />
+
+                  <Field
+                    name="address"
+                    // label="Address"
+                    as={TextField}
+                    fullWidth
+                    sx={fieldSx}
+                    value={values.address}
+                    disabled
+                  />
+                </Stack>
+              </Form>
+            )}
+          </Formik>
+
+          <Button
+            variant="contained"
+            onClick={handleLogout}
+            color="error"
+            sx={{ mt: 3, fontWeight: 600 }}
           >
-            ChemLedge Solution
-          </Typography>
-
-          {/* ---inventory-form--- */}
-
-          <Paper
-            sx={{
-              p: 3,
-              mb: 4,
-              background: glassBg,
-              backdropFilter: "blur(16px)",
-              borderRadius: "18px",
-              border: `1px solid ${glassBorder}`,
-              boxShadow: glowTeal,
-            }}
-          >
-            <Typography
-              variant="h6"
-              sx={{
-                fontFamily: "monospace",
-                fontStyle: "italic",
-                color: "#fff",
-                mb: 2,
-              }}
-            >
-              Profile
-            </Typography>
-
-            <Form>
-              <Stack spacing={2}>
-                <Field
-                  name="name"
-                  label="Company Name"
-                  as={TextField}
-                  fullWidth
-                  sx={fieldSx}
-                />
-
-                <Field
-                  name="gst"
-                  label="GST Number"
-                  as={TextField}
-                  fullWidth
-                  sx={fieldSx}
-                />
-
-                <Field
-                  name="email"
-                  label="Email"
-                  type="email"
-                  as={TextField}
-                  fullWidth
-                  sx={fieldSx}
-                />
-
-                <Field
-                  name="phone"
-                  label="Phone"
-                  as={TextField}
-                  fullWidth
-                  sx={fieldSx}
-                />
-
-                <Field
-                  name="address"
-                  label="Address"
-                  as={TextField}
-                  fullWidth
-                  sx={fieldSx}
-                />
-              </Stack>
-            </Form>
-          </Paper>
-        </Container>
-      </Box>
-    </>
+            Logout
+          </Button>
+        </Paper>
+      </Container>
+    </Box>
   );
 };
 
