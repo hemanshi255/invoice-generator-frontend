@@ -1,3 +1,5 @@
+// ==src/pages/company.jsx==
+
 import { useEffect, useState } from "react";
 import {
   Container,
@@ -13,7 +15,6 @@ import axios from "axios";
 import { useHistory } from "react-router-dom";
 import { FaArrowLeft } from "react-icons/fa6";
 
-/* ================= THEME ================= */
 const glassBg = "rgba(255,255,255,0.04)";
 const glassBorder = "rgba(0,229,255,0.25)";
 const glowTeal = "0 0 22px rgba(29,233,182,0.45)";
@@ -47,24 +48,25 @@ const CompanyProfile = () => {
 
   const [success, setSuccess] = useState(false);
 
-  /* ================= GET PROFILE ================= */
   useEffect(() => {
     axios
-      .get(API, { headers: AUTH })
+      .get("https://generateapi.techsnack.online/api/profile", {
+        headers: {
+          Authorization: "0xboU7GLQsRBYLkq",
+        },
+      })
       .then((res) => {
-        setProfile(res.data.Data[0]); // API gives array
+        setProfile(res.data.Data[0]);
       })
       .catch(() => {});
   }, []);
 
-  /* ================= HANDLE CHANGE ================= */
   const handleChange = (e) => {
     setProfile({ ...profile, [e.target.name]: e.target.value });
   };
 
-  /* ================= SAVE (PATCH) ================= */
   const handleSave = () => {
-    const { _id, ...payload } = profile; // PATCH only fields
+    const { _id, ...payload } = profile;
 
     axios
       .patch(`${API}/${_id}`, payload, { headers: AUTH })

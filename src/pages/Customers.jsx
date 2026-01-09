@@ -105,7 +105,11 @@ const Customers = () => {
         setCustomers(res.data.Data);
       })
       .catch((err) => {
-        console.log("GET ERROR ", err.response?.data);
+        setSnackbar({
+          open: true,
+          message: err.response?.data,
+          severity: "error",
+        });
       });
   };
 
@@ -137,7 +141,11 @@ const Customers = () => {
           }
         )
         .then(() => {
-          console.log("Data updated");
+          setSnackbar({
+            open: true,
+            message: "Data Updated",
+            severity: "success",
+          });
           setEditIndex(null);
           fetchCustomers();
           setIni({
@@ -150,7 +158,11 @@ const Customers = () => {
           resetForm();
         })
         .catch(() => {
-          console.log("not updated");
+          setSnackbar({
+            open: true,
+            message: "Data Not Updated",
+            severity: "error",
+          });
         });
     } else {
       axios
@@ -160,12 +172,20 @@ const Customers = () => {
           },
         })
         .then(() => {
-          console.log("Data added");
+          setSnackbar({
+            open: true,
+            message: "Data Added",
+            severity: "success",
+          });
           fetchCustomers();
           resetForm();
         })
         .catch((error) => {
-          console.log(error);
+          setSnackbar({
+            open: true,
+            message: error,
+            severity: "error",
+          });
         });
     }
   };
@@ -180,11 +200,19 @@ const Customers = () => {
         },
       })
       .then(() => {
-        console.log("Delete data successfully");
+        setSnackbar({
+          open: true,
+          message: "Data Deleted",
+          severity: "success",
+        });
         fetchCustomers();
       })
       .catch(() => {
-        console.log("Data not deleted");
+        setSnackbar({
+          open: true,
+          message: "Data Not Deleted",
+          severity: "error",
+        });
       });
   };
 

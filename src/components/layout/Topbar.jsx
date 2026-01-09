@@ -80,7 +80,7 @@ const Topbar = ({ onMenuClick }) => {
         backdropFilter: dashboardTheme.blur.glass,
         zIndex: (theme) => theme.zIndex.drawer + 1,
         margin: "12px",
-        maxWidth: "calc(100% - 24px*2)",
+        maxWidth: { md: "calc(100% - 48px)" },
         mx: "auto",
       }}
     >

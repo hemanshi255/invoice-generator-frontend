@@ -89,7 +89,6 @@ const CreateInvoice = () => {
   const [quantity, setQuantity] = useState("");
 
   const [items, setItems] = useState([]);
-  const [stockAlert, setStockAlert] = useState("");
 
   const invoiceNumber = `INV-${Date.now()}`;
   const date = new Date().toISOString().split("T")[0];
@@ -164,7 +163,11 @@ const CreateInvoice = () => {
   // ---addItem---
   const addItem = () => {
     if (!selectedProduct || !selectedInventory || !quantity) {
-      setStockAlert("Please select product, batch and quantity");
+      setSnackbar({
+        open: true,
+        message: "Product,Batch and Quantity required",
+        severity: "error",
+      });
       return;
     }
 
@@ -176,16 +179,24 @@ const CreateInvoice = () => {
     const availableQty = selectedInventory.quantity - soldQty;
 
     if (availableQty <= 0) {
-      setStockAlert("Out of stock");
+      setSnackbar({
+        open: true,
+        message: "Out of stock",
+        severity: "error",
+      });
       return;
     }
 
     if (qty > availableQty) {
-      setStockAlert(`Only ${availableQty} items left in stock`);
+      setSnackbar({
+        open: true,
+        message: `Only ${availableQty} items left in stock`,
+        severity: "error",
+      });
       return;
     }
 
-    setStockAlert("");
+    setSnackbar("");
 
     const total = qty * price + (qty * price * tax) / 100;
 
@@ -318,7 +329,7 @@ const CreateInvoice = () => {
             {Array.isArray(customers) &&
               customers.map((c) => (
                 <MenuItem key={c._id} value={c._id}>
-                  {c.name}
+                  {c.name} ({c.organization})
                 </MenuItem>
               ))}
           </TextField>

@@ -45,7 +45,9 @@ const Dashboard = () => {
         <Topbar onMenuClick={() => setMobileOpen(true)} />
 
         {/* PAGE CONTENT */}
-        <Box sx={{ p: { xs: 4, sm: 4, md: 4 } }}>
+        <Box
+          sx={{ px: { xs: 1.5, sm: 4, md: 4 }, py: { xs: 4, sm: 4, md: 4 } }}
+        >
           {activePage === "dashboard" && <DashboardCards />}
           {activePage === "products" && <Products />}
           {activePage === "inventory" && <Inventory />}

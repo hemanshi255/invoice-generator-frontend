@@ -1,3 +1,5 @@
+// ==src/componenets/dashboard/lowstockalert.jsx===
+
 import { useEffect, useState } from "react";
 import {
   Paper,
@@ -10,12 +12,11 @@ import {
   Box,
 } from "@mui/material";
 import axios from "axios";
+import { TbAlertTriangle } from "react-icons/tb";
 
-/* ================= API ================= */
 const API = "https://generateapi.techsnack.online/api";
 const AUTH = { Authorization: "0xboU7GLQsRBYLkq" };
 
-/* ================= THEME ================= */
 const glassBg = "rgba(255,255,255,0.04)";
 const glassBorder = "rgba(0,229,255,0.25)";
 const glowRed = "0 0 22px rgba(255,82,82,0.55)";
@@ -49,12 +50,17 @@ const LowStockAlert = () => {
         color: "#fff",
       }}
     >
-      <Typography
-        variant="h6"
-        sx={{ color: "#ff5252", mb: 2, fontWeight: 600 }}
-      >
-        ⚠ Low Stock Alert (Less than 3)
-      </Typography>
+      <Box sx={{ display: "flex", gap: "3px", alignItems: "center" }}>
+        <TbAlertTriangle
+          style={{ color: "#ff5252", fontWeight: 600, fontSize: "20px" }}
+        />
+        <Typography
+          variant="h6"
+          sx={{ color: "#ff5252", marginBottom: "0px", fontWeight: 600 }}
+        >
+          Low Stock Alert ({"<"} 3)
+        </Typography>
+      </Box>
 
       {lowStock.length === 0 ? (
         <Typography sx={{ color: "#1de9b6" }}>✅ No low stock items</Typography>

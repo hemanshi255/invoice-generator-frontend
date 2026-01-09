@@ -18,6 +18,8 @@ import {
 import axios from "axios";
 import { FaArrowLeft } from "react-icons/fa6";
 import { TableContainer } from "@mui/material";
+import Stack from "@mui/material/Stack";
+import { GoDotFill } from "react-icons/go";
 
 const API = "https://generateapi.techsnack.online/api";
 
@@ -33,9 +35,26 @@ const InvoiceDetail = () => {
   const [invoice, setInvoice] = useState(null);
   const [customers, setCustomers] = useState([]);
   const [products, setProducts] = useState([]);
+  const [profile, setProfile] = useState([]);
+
+  // --profile-fetch---
 
   useEffect(() => {
-    // fetch invoices
+    axios
+      .get("https://generateapi.techsnack.online/api/profile", {
+        headers: {
+          Authorization: "0xboU7GLQsRBYLkq",
+        },
+      })
+      .then((res) => {
+        setProfile(res.data.Data[0]);
+      })
+      .catch(() => {});
+  }, []);
+
+  useEffect(() => {
+    // ---invoiced-fetch---
+
     axios
       .get(`${API}/invoiced`, {
         headers: { Authorization: "0xboU7GLQsRBYLkq" },
@@ -46,14 +65,16 @@ const InvoiceDetail = () => {
         setInvoice(foundInvoice);
       });
 
-    // fetch customers
+    //  ---customers-fetch---
+
     axios
       .get(`${API}/customers`, {
         headers: { Authorization: "0xboU7GLQsRBYLkq" },
       })
       .then((res) => setCustomers(res.data.Data || []));
 
-    // fetch products
+    // ---products-fetch---
+
     axios
       .get(`${API}/products`, {
         headers: { Authorization: "0xboU7GLQsRBYLkq" },
@@ -74,7 +95,7 @@ const InvoiceDetail = () => {
       ? JSON.parse(invoice.items)
       : invoice.items;
 
-  // find customer
+  // ---find-customer---
 
   const customer =
     typeof invoice.customer === "object"
@@ -83,10 +104,12 @@ const InvoiceDetail = () => {
           (c) => c._id?.toString() === invoice.customer?.toString()
         );
 
-  // find product
+  // ---find-product---
+
   const getProduct = (name) => products.find((p) => p.name === name);
 
-  // total
+  // ---total---
+
   const grandTotal = items.reduce(
     (sum, item) => sum + Number(item.total || 0),
     0
@@ -134,38 +157,125 @@ const InvoiceDetail = () => {
             color: "#fff",
           }}
         >
-          {/* Invoice header */}
-          <Box sx={{ mb: 3 }}>
-            <Typography>
-              <strong>Invoice No:</strong> {invoice.invoiceNumber}
+          {/* --company-detail--- */}
+
+          <Box
+            sx={{
+              mb: 3,
+              display: "flex",
+              flexDirection: "column",
+              gap: "5px",
+              textAlign: "center",
+            }}
+          >
+            <Typography
+              variant="h5"
+              sx={{
+                color: "#1de9b6",
+                mb: 1,
+                textDecoration: "underline",
+                textDecorationColor: "#1de9b6",
+              }}
+            >
+              {profile.name}
             </Typography>
-            <Typography>
-              <strong>Date:</strong> {invoice.date}
+
+            <Stack spacing={1}>
+              <Stack direction="row" sx={{ justifyContent: "space-between" }}>
+                <Typography sx={{ color: "#888888" }}>
+                  <strong style={{ color: "#00e5ff" }}>GST : </strong>
+                  {profile.gst}
+                </Typography>
+                <Typography sx={{ color: "#888888" }}>
+                  <strong style={{ color: "#00e5ff" }}>Email : </strong>
+                  {profile.email}
+                </Typography>
+              </Stack>
+              <Stack direction="row" sx={{ justifyContent: "space-between" }}>
+                <Typography sx={{ color: "#888888" }}>
+                  <strong style={{ color: "#00e5ff" }}>Phone : </strong>
+                  {profile.phone}
+                </Typography>
+                <Typography sx={{ color: "#888888" }}>
+                  <strong style={{ color: "#00e5ff" }}>Address : </strong>
+                  {profile.address}
+                </Typography>
+              </Stack>
+            </Stack>
+          </Box>
+
+          <Divider sx={{ my: 1.5, backgroundColor: "#888888" }} />
+          <Divider sx={{ my: 1.5, backgroundColor: "#888888" }} />
+
+          {/* ---Inv no. & date--- */}
+
+          <Box sx={{ mb: 3 }}>
+            <Typography sx={{ color: "#888888" }}>
+              <strong style={{ color: "#00e5ff" }}>Invoice No:</strong>{" "}
+              {invoice.invoiceNumber}
+            </Typography>
+            <Typography sx={{ color: "#888888" }}>
+              <strong style={{ color: "#00e5ff" }}>Date:</strong> {invoice.date}
             </Typography>
           </Box>
 
-          {/* Customer */}
-          <Typography variant="h6" sx={{ color: "#1de9b6" }}>
-            Customer Details
-          </Typography>
-          <Divider sx={{ my: 1 }} />
+          <Divider sx={{ my: 1.5, backgroundColor: "#888888" }} />
+          <Divider sx={{ my: 1.5, backgroundColor: "#888888" }} />
 
-          <Typography>
-            <strong>Name:</strong> {customer?.name || "N/A"}
-          </Typography>
-          <Typography>
-            <strong>Organization:</strong> {customer?.organization || "-"}
-          </Typography>
-          <Typography>
-            <strong>Phone:</strong> {customer?.phone || "-"}
-          </Typography>
-          <Typography>
-            <strong>GST:</strong> {customer?.gst || "-"}
-          </Typography>
+          {/* ---customer-detail--- */}
 
-          {/* Items */}
-          <Box sx={{ mt: 4 }}>
-            <Typography variant="h6" sx={{ color: "#1de9b6" }}>
+          <Box
+            sx={{
+              mb: 3,
+              display: "flex",
+              flexDirection: "column",
+              gap: "5px",
+            }}
+          >
+            <Typography
+              variant="h5"
+              sx={{
+                color: "#1de9b6",
+                mb: 1,
+                textDecorationColor: "#1de9b6",
+              }}
+            >
+              Customer Details
+            </Typography>
+
+            <Stack spacing={1}>
+              <Typography sx={{ color: "#888888" }}>
+                <strong style={{ color: "#00e5ff" }}>Name : </strong>
+                {customer?.name || "N/A"}
+              </Typography>
+              <Typography sx={{ color: "#888888" }}>
+                <strong style={{ color: "#00e5ff" }}>Organization : </strong>
+                {customer?.organization || "-"}
+              </Typography>
+              <Typography sx={{ color: "#888888" }}>
+                <strong style={{ color: "#00e5ff" }}>Phone : </strong>
+                {customer?.phone || "-"}
+              </Typography>
+              <Typography sx={{ color: "#888888" }}>
+                <strong style={{ color: "#00e5ff" }}>GST : </strong>
+                {customer?.gst || "-"}
+              </Typography>
+            </Stack>
+          </Box>
+
+          <Divider sx={{ my: 1.5, backgroundColor: "#888888" }} />
+          <Divider sx={{ my: 1.5, backgroundColor: "#888888" }} />
+
+          {/* ---product-detail--- */}
+          <Box sx={{ mb: 4 }}>
+            <Typography
+              variant="h5"
+              sx={{
+                color: "#1de9b6",
+                mb: 1,
+                textDecorationColor: "#1de9b6",
+              }}
+            >
               Invoice Items
             </Typography>
             <Divider sx={{ my: 1 }} />
@@ -194,17 +304,19 @@ const InvoiceDetail = () => {
                 <TableBody>
                   {items.map((item, i) => (
                     <TableRow key={i}>
-                      <TableCell sx={{ color: "#fff" }}>
+                      <TableCell sx={{ color: "#888888" }}>
                         {item.product}
                       </TableCell>
-                      <TableCell sx={{ color: "#fff" }}>{item.batch}</TableCell>
-                      <TableCell sx={{ color: "#fff" }}>
+                      <TableCell sx={{ color: "#888888" }}>
+                        {item.batch}
+                      </TableCell>
+                      <TableCell sx={{ color: "#888888" }}>
                         {item.quantity}
                       </TableCell>
-                      <TableCell sx={{ color: "#fff" }}>
+                      <TableCell sx={{ color: "#888888" }}>
                         ₹{item.price}
                       </TableCell>
-                      <TableCell sx={{ color: "#fff" }}>
+                      <TableCell sx={{ color: "#888888" }}>
                         ₹{item.total}
                       </TableCell>
                     </TableRow>
@@ -214,28 +326,48 @@ const InvoiceDetail = () => {
             </TableContainer>
           </Box>
 
-          {/* Grand total */}
-          <Box sx={{ mt: 3, textAlign: "right" }}>
-            <Typography variant="h6">
+          <Divider sx={{ my: 1.5, backgroundColor: "#888888" }} />
+          <Divider sx={{ my: 1.5, backgroundColor: "#888888" }} />
+
+          {/* ---grand-total--- */}
+
+          <Box sx={{ mt: 2, mb: 2, textAlign: "right" }}>
+            <Typography variant="h6" sx={{ color: "#888888" }}>
               <strong style={{ color: "#1de9b6" }}>Grand Total:</strong> ₹
               {grandTotal}
             </Typography>
           </Box>
 
-          {/* Safety notes */}
+          <Divider sx={{ my: 1.5, backgroundColor: "#888888" }} />
+          <Divider sx={{ my: 1.5, backgroundColor: "#888888" }} />
+
+          {/* ---safety-notes--- */}
+
           <Box sx={{ mt: 4 }}>
-            <Typography variant="h6" sx={{ color: "#1de9b6" }}>
+            <Typography
+              variant="h5"
+              sx={{
+                color: "#1de9b6",
+                mb: 1,
+                textDecorationColor: "#1de9b6",
+              }}
+            >
               Safety Notes
             </Typography>
-            <Divider sx={{ my: 1 }} />
 
             {items.map((item, i) => {
               const product = getProduct(item.product);
               return (
-                <Typography key={i} sx={{ mt: 1 }}>
-                  • <strong>{item.product}:</strong>{" "}
-                  {product?.safetyNotes || "No special instructions"}
-                </Typography>
+                <Box sx={{ display: "flex", gap: "2px", alignItems: "center" }}>
+                  <GoDotFill style={{ color: "#888888" }} />
+
+                  <Typography key={i} sx={{ color: "#888888" }}>
+                    <strong style={{ color: "#00e5ff" }}>
+                      {item.product} :
+                    </strong>{" "}
+                    {product?.safetyNotes || "No special instructions"}
+                  </Typography>
+                </Box>
               );
             })}
           </Box>
