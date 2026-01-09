@@ -52,7 +52,10 @@ const Sidebar = ({ mobileOpen, onClose, activePage, setActivePage }) => {
           return (
             <ListItem key={item.key} disablePadding sx={{ mb: 1 }}>
               <ListItemButton
-                onClick={() => setActivePage(item.key)}
+                onClick={() => {
+                  setActivePage(item.key);
+                  onClose && onClose();
+                }}
                 sx={{
                   borderRadius: "16px",
                   background: isActive

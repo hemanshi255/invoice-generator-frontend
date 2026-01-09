@@ -1,7 +1,7 @@
-// --src/pages/InvoiceDetail--
+// src/pages/InvoiceDetail.jsx
 
 import { useEffect, useState } from "react";
-import { useParams } from "react-router-dom";
+import { useParams, useHistory } from "react-router-dom";
 import {
   Container,
   Typography,
@@ -13,47 +13,52 @@ import {
   TableBody,
   Divider,
   Box,
+  Button,
 } from "@mui/material";
 import axios from "axios";
+import { FaArrowLeft } from "react-icons/fa6";
+import { TableContainer } from "@mui/material";
+
+const API = "https://generateapi.techsnack.online/api";
 
 const glassBg = "rgba(255,255,255,0.04)";
 const glassBorder = "rgba(0,229,255,0.25)";
 const glowCyan = "0 0 22px rgba(0,229,255,0.45)";
-const glowGreen = "0 0 22px rgba(29,233,182,0.45)";
+const glowTeal = "0 0 22px rgba(29,233,182,0.45)";
 
 const InvoiceDetail = () => {
   const { id } = useParams();
+  const history = useHistory();
+
   const [invoice, setInvoice] = useState(null);
-  const [products, setProducts] = useState([]);
   const [customers, setCustomers] = useState([]);
+  const [products, setProducts] = useState([]);
 
   useEffect(() => {
+    // fetch invoices
     axios
-      .get("https://generateapi.techsnack.online/api/invoiced", {
-        headers: {
-          Authorization: "0xboU7GLQsRBYLkq",
-        },
+      .get(`${API}/invoiced`, {
+        headers: { Authorization: "0xboU7GLQsRBYLkq" },
       })
-      .then((res) => setInvoice(res.data.Data?.[id]))
-      .catch(() => {});
+      .then((res) => {
+        const data = res.data.Data || [];
+        const foundInvoice = data.find((inv) => inv._id === id);
+        setInvoice(foundInvoice);
+      });
 
+    // fetch customers
     axios
-      .get("https://generateapi.techsnack.online/api/products", {
-        headers: {
-          Authorization: "0xboU7GLQsRBYLkq",
-        },
+      .get(`${API}/customers`, {
+        headers: { Authorization: "0xboU7GLQsRBYLkq" },
       })
-      .then((res) => setProducts(res.data.Data || []))
-      .catch(() => {});
+      .then((res) => setCustomers(res.data.Data || []));
 
+    // fetch products
     axios
-      .get("https://generateapi.techsnack.online/api/customers", {
-        headers: {
-          Authorization: "0xboU7GLQsRBYLkq",
-        },
+      .get(`${API}/products`, {
+        headers: { Authorization: "0xboU7GLQsRBYLkq" },
       })
-      .then((res) => setCustomers(res.data.Data || []))
-      .catch(() => {});
+      .then((res) => setProducts(res.data.Data || []));
   }, [id]);
 
   if (!invoice) {
@@ -64,13 +69,25 @@ const InvoiceDetail = () => {
     );
   }
 
-  const customer = customers.find(
-    (c) => c._id === invoice.customer || c.name === invoice.customer
-  );
+  const items =
+    typeof invoice.items === "string"
+      ? JSON.parse(invoice.items)
+      : invoice.items;
 
+  // find customer
+
+  const customer =
+    typeof invoice.customer === "object"
+      ? invoice.customer
+      : customers.find(
+          (c) => c._id?.toString() === invoice.customer?.toString()
+        );
+
+  // find product
   const getProduct = (name) => products.find((p) => p.name === name);
 
-  const grandTotal = invoice.items.reduce(
+  // total
+  const grandTotal = items.reduce(
     (sum, item) => sum + Number(item.total || 0),
     0
   );
@@ -85,6 +102,23 @@ const InvoiceDetail = () => {
       }}
     >
       <Container maxWidth="md">
+        <Button
+          variant="contained"
+          onClick={() => history.push("/dashboard")}
+          sx={{
+            fontWeight: 600,
+            color: "#000",
+            mb: 2,
+            background: "linear-gradient(90deg, #00e5ff, #1de9b6)",
+            "&:hover": {
+              background: "linear-gradient(90deg, #1de9b6, #00e5ff)",
+            },
+          }}
+        >
+          <FaArrowLeft style={{ marginRight: "10px" }} />
+          Back to Dashboard
+        </Button>
+
         <Typography variant="h5" sx={{ color: "#fff", mb: 3 }}>
           Invoice Details
         </Typography>
@@ -96,12 +130,11 @@ const InvoiceDetail = () => {
             backdropFilter: "blur(16px)",
             borderRadius: "18px",
             border: `1px solid ${glassBorder}`,
-            boxShadow: glowCyan,
+            boxShadow: glowTeal,
             color: "#fff",
           }}
         >
-          {/* ---Inv-No. & Date--- */}
-
+          {/* Invoice header */}
           <Box sx={{ mb: 3 }}>
             <Typography>
               <strong>Invoice No:</strong> {invoice.invoiceNumber}
@@ -111,69 +144,77 @@ const InvoiceDetail = () => {
             </Typography>
           </Box>
 
-          {/* ---customer-detail--- */}
-
-          <Typography
-            variant="h6"
-            sx={{ color: "#1de9b6", fontStyle: "italic" }}
-          >
+          {/* Customer */}
+          <Typography variant="h6" sx={{ color: "#1de9b6" }}>
             Customer Details
           </Typography>
-          <Divider sx={{ my: 1, backgroundColor: "#fff" }} />
+          <Divider sx={{ my: 1 }} />
 
           <Typography>
-            <strong>Name:</strong> {customer?.name}
+            <strong>Name:</strong> {customer?.name || "N/A"}
           </Typography>
           <Typography>
-            <strong>Organization:</strong> {customer?.organization}
+            <strong>Organization:</strong> {customer?.organization || "-"}
           </Typography>
           <Typography>
-            <strong>Phone:</strong> {customer?.phone}
+            <strong>Phone:</strong> {customer?.phone || "-"}
           </Typography>
           <Typography>
-            <strong>GST:</strong> {customer?.gst}
+            <strong>GST:</strong> {customer?.gst || "-"}
           </Typography>
 
-          {/* --product-detail--- */}
-
+          {/* Items */}
           <Box sx={{ mt: 4 }}>
-            <Typography
-              variant="h6"
-              sx={{ color: "#1de9b6", fontStyle: "italic" }}
-            >
+            <Typography variant="h6" sx={{ color: "#1de9b6" }}>
               Invoice Items
             </Typography>
-            <Divider sx={{ my: 1, backgroundColor: "#fff" }} />
-
-            <Table>
-              <TableHead>
-                <TableRow>
-                  <TableCell sx={{ color: "#00e5ff" }}>Product</TableCell>
-                  <TableCell sx={{ color: "#00e5ff" }}>Batch</TableCell>
-                  <TableCell sx={{ color: "#00e5ff" }}>Qty</TableCell>
-                  <TableCell sx={{ color: "#00e5ff" }}>Price</TableCell>
-                  <TableCell sx={{ color: "#00e5ff" }}>Total</TableCell>
-                </TableRow>
-              </TableHead>
-
-              <TableBody>
-                {invoice.items.map((item, i) => (
-                  <TableRow key={i}>
-                    <TableCell sx={{ color: "#fff" }}>{item.product}</TableCell>
-                    <TableCell sx={{ color: "#fff" }}>{item.batch}</TableCell>
-                    <TableCell sx={{ color: "#fff" }}>
-                      {item.quantity}
-                    </TableCell>
-                    <TableCell sx={{ color: "#fff" }}>₹{item.price}</TableCell>
-                    <TableCell sx={{ color: "#fff" }}>₹{item.total}</TableCell>
+            <Divider sx={{ my: 1 }} />
+            <TableContainer
+              component={Paper}
+              sx={{
+                overflowX: "auto",
+                background: glassBg,
+                backdropFilter: "blur(16px)",
+                borderRadius: "18px",
+                border: `1px solid ${glassBorder}`,
+                boxShadow: glowCyan,
+              }}
+            >
+              <Table sx={{ background: "transparent", color: "#fff" }}>
+                <TableHead>
+                  <TableRow>
+                    <TableCell sx={{ color: "#00e5ff" }}>Product</TableCell>
+                    <TableCell sx={{ color: "#00e5ff" }}>Batch</TableCell>
+                    <TableCell sx={{ color: "#00e5ff" }}>Qty</TableCell>
+                    <TableCell sx={{ color: "#00e5ff" }}>Price</TableCell>
+                    <TableCell sx={{ color: "#00e5ff" }}>Total</TableCell>
                   </TableRow>
-                ))}
-              </TableBody>
-            </Table>
+                </TableHead>
+
+                <TableBody>
+                  {items.map((item, i) => (
+                    <TableRow key={i}>
+                      <TableCell sx={{ color: "#fff" }}>
+                        {item.product}
+                      </TableCell>
+                      <TableCell sx={{ color: "#fff" }}>{item.batch}</TableCell>
+                      <TableCell sx={{ color: "#fff" }}>
+                        {item.quantity}
+                      </TableCell>
+                      <TableCell sx={{ color: "#fff" }}>
+                        ₹{item.price}
+                      </TableCell>
+                      <TableCell sx={{ color: "#fff" }}>
+                        ₹{item.total}
+                      </TableCell>
+                    </TableRow>
+                  ))}
+                </TableBody>
+              </Table>
+            </TableContainer>
           </Box>
 
-          {/* ---grand-total--- */}
-
+          {/* Grand total */}
           <Box sx={{ mt: 3, textAlign: "right" }}>
             <Typography variant="h6">
               <strong style={{ color: "#1de9b6" }}>Grand Total:</strong> ₹
@@ -181,18 +222,14 @@ const InvoiceDetail = () => {
             </Typography>
           </Box>
 
-          {/* ---Safety Notes--- */}
-
+          {/* Safety notes */}
           <Box sx={{ mt: 4 }}>
-            <Typography
-              variant="h6"
-              sx={{ color: "#1de9b6", fontStyle: "italic" }}
-            >
+            <Typography variant="h6" sx={{ color: "#1de9b6" }}>
               Safety Notes
             </Typography>
-            <Divider sx={{ my: 1, backgroundColor: "#fff" }} />
+            <Divider sx={{ my: 1 }} />
 
-            {invoice.items.map((item, i) => {
+            {items.map((item, i) => {
               const product = getProduct(item.product);
               return (
                 <Typography key={i} sx={{ mt: 1 }}>

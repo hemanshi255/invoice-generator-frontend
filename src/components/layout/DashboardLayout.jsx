@@ -8,6 +8,16 @@ import Dashboard from "../../pages/Dashboard";
 const SIDEBAR_WIDTH = 260;
 
 const DashboardLayout = () => {
+  const [mobileOpen, setMobileOpen] = useState(false);
+  const [activePage, setActivePage] = useState("dashboard");
+
+  const handleDrawerToggle = () => {
+    setMobileOpen((prev) => !prev);
+  };
+
+  const handleDrawerClose = () => {
+    setMobileOpen(false);
+  };
   return (
     <Box
       sx={{
@@ -17,12 +27,17 @@ const DashboardLayout = () => {
     >
       {/* ---header--- */}
 
-      <Topbar />
+      <Topbar onMenuClick={handleDrawerToggle} />
 
       {/* ---content--- */}
 
       <Box sx={{ display: "flex" }}>
-        <Sidebar />
+        <Sidebar
+          mobileOpen={mobileOpen}
+          onClose={handleDrawerClose}
+          activePage={activePage}
+          setActivePage={setActivePage}
+        />
 
         <Box
           component="main"

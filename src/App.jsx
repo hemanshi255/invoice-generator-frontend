@@ -4,7 +4,7 @@ import {
   BrowserRouter as Router,
   Route,
   Switch,
-  useHistory,
+  Redirect,
 } from "react-router-dom";
 import { AppProvider, AppContext } from "./context/AppContext";
 
@@ -20,35 +20,55 @@ import CreateInvoice from "./pages/CreateInvoice";
 
 function AppRoutes() {
   const { isLoggedIn } = useContext(AppContext);
-  const history = useHistory();
-
-  useEffect(() => {
-    if (!isLoggedIn) {
-      history.push("/login");
-    } else {
-      history.push("/dashboard");
-    }
-  }, [isLoggedIn, history]);
 
   return (
     <Switch>
-      <Route path="/login" component={Login} />
+      {/* Login */}
+      <Route path="/login">
+        {isLoggedIn ? <Redirect to="/dashboard" /> : <Login />}
+      </Route>
 
-      <Route path="/dashboard" component={Dashboard} />
-      <Route path="/products" component={Products} />
-      <Route path="/inventory" component={Inventory} />
-      <Route path="/customers" component={Customers} />
-      <Route path="/create-invoice" component={CreateInvoice} />
-      <Route path="/account" component={Company} />
-      <Route path="/invoices" component={Invoices} />
-      <Route path="/invoices/:index" component={InvoiceDetail} />
+      {/* Dashboard */}
+      <Route path="/dashboard">
+        {isLoggedIn ? <Dashboard /> : <Redirect to="/login" />}
+      </Route>
 
-      <Route
-        path="/"
-        render={() =>
-          isLoggedIn ? history.push("/dashboard") : history.push("/login")
-        }
-      />
+      {/* Products / Inventory / Customers / Company / CreateInvoice */}
+      <Route path="/products">
+        {isLoggedIn ? <Products /> : <Redirect to="/login" />}
+      </Route>
+      <Route path="/inventory">
+        {isLoggedIn ? <Inventory /> : <Redirect to="/login" />}
+      </Route>
+      <Route path="/customers">
+        {isLoggedIn ? <Customers /> : <Redirect to="/login" />}
+      </Route>
+      <Route path="/account">
+        {isLoggedIn ? <Company /> : <Redirect to="/login" />}
+      </Route>
+      <Route path="/create-invoice">
+        {isLoggedIn ? <CreateInvoice /> : <Redirect to="/login" />}
+      </Route>
+
+      {/* Invoices list */}
+      <Route exact path="/invoices">
+        {isLoggedIn ? <Invoices /> : <Redirect to="/login" />}
+      </Route>
+
+      {/* Invoice Detail */}
+      <Route path="/invoices/:id">
+        {isLoggedIn ? <InvoiceDetail /> : <Redirect to="/login" />}
+      </Route>
+
+      {/* Root redirect */}
+      <Route exact path="/">
+        {isLoggedIn ? <Redirect to="/dashboard" /> : <Redirect to="/login" />}
+      </Route>
+
+      {/* Fallback */}
+      <Route path="*">
+        <Redirect to="/" />
+      </Route>
     </Switch>
   );
 }

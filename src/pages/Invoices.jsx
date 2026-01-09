@@ -99,7 +99,7 @@ const Invoices = () => {
                       background: "rgba(0,229,255,0.08)",
                     },
                   }}
-                  onClick={() => history.push(`/invoices/${index}`)}
+                  onClick={() => history.push(`/invoices/${inv._id}`)}
                 >
                   <TableCell sx={{ color: "#fff" }}>
                     {inv.invoiceNumber}

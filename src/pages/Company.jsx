@@ -1,6 +1,4 @@
-// src/pages/CompanyProfile.jsx
-
-import { useEffect, useState, useContext } from "react";
+import { useEffect, useState } from "react";
 import {
   Container,
   Typography,
@@ -8,121 +6,109 @@ import {
   TextField,
   Button,
   Box,
-  Alert,
   Stack,
+  Alert,
 } from "@mui/material";
 import axios from "axios";
-import { Formik, Form, Field } from "formik";
-import { AppContext } from "../context/AppContext";
 import { useHistory } from "react-router-dom";
+import { FaArrowLeft } from "react-icons/fa6";
 
+/* ================= THEME ================= */
 const glassBg = "rgba(255,255,255,0.04)";
 const glassBorder = "rgba(0,229,255,0.25)";
-const glowCyan = "0 0 22px rgba(0,229,255,0.45)";
 const glowTeal = "0 0 22px rgba(29,233,182,0.45)";
 
 const fieldSx = {
-  "& .MuiInputBase-input": {
-    color: "#d1d0d0ff",
-    WebkitTextFillColor: "#d1d0d0ff",
-  },
+  "& .MuiInputBase-input": { color: "#d1d0d0ff" },
   "& .MuiOutlinedInput-root": {
     borderRadius: "12px",
-    "& fieldset": {
-      borderColor: "#1de9b6",
-    },
-    "&:hover fieldset": {
-      borderColor: "#1de9b6",
-    },
-    "&.Mui-focused fieldset": {
-      borderColor: "#00e5ff",
-    },
+    "& fieldset": { borderColor: "#1de9b6" },
+    "&:hover fieldset": { borderColor: "#1de9b6" },
+    "&.Mui-focused fieldset": { borderColor: "#00e5ff" },
   },
-  "& select": {
-    backgroundColor: "transparent",
-    color: "#a8a7a7ff",
-  },
-  "& .MuiInputLabel-root": {
-    color: "#00e5ff",
-  },
-  "& .MuiInputLabel-root.Mui-focused": {
-    color: "#1de9b6",
-  },
-  "& .MuiMenuItem-root": {
-    color: "#00e5ff",
-    backgroundColor: "#030709",
-  },
-  "& .MuiMenuItem-root.Mui-selected": {
-    backgroundColor: "rgba(0,229,255,0.15)",
-  },
-  "& .MuiOutlinedInput-root.Mui-disabled fieldset": {
-    borderColor: "#00e5ff",
-  },
-  "& .MuiInputLabel-root.Mui-disabled": {
-    color: "#00e5ff",
-  },
-  "& .MuiInputBase-input.Mui-disabled": {
-    WebkitTextFillColor: "#b0f7ff",
-  },
+  "& .MuiInputLabel-root": { color: "#00e5ff" },
+  "& .MuiInputLabel-root.Mui-focused": { color: "#1de9b6" },
 };
 
-const Company = () => {
-  const [profile, setProfile] = useState({
-    name: "ChemLedge Solution",
-    gst: "HTR34RFD65WS3F",
-    email: "chemledge@gmail.com",
-    phone: "+91 78356 23943",
-    address: "Mumbai, Maharashtra, India",
-  });
+const API = "https://generateapi.techsnack.online/api/profile";
+const AUTH = { Authorization: "0xboU7GLQsRBYLkq" };
 
-  const { setIsLoggedIn } = useContext(AppContext);
+const CompanyProfile = () => {
   const history = useHistory();
 
-  const handleLogout = () => {
-    localStorage.removeItem("isLoggedIn");
-    setIsLoggedIn(false);
-    history.push("/login");
-  };
+  const [profile, setProfile] = useState({
+    _id: "",
+    name: "",
+    gst: "",
+    email: "",
+    phone: "",
+    address: "",
+  });
 
+  const [success, setSuccess] = useState(false);
+
+  /* ================= GET PROFILE ================= */
   useEffect(() => {
     axios
-      .get(" https://generateapi.techsnack.online/api/profile", {
-        headers: {
-          Authorization: "0xboU7GLQsRBYLkq",
-        },
-      })
+      .get(API, { headers: AUTH })
       .then((res) => {
-        setProfile(res.data.Data);
+        setProfile(res.data.Data[0]); // API gives array
       })
-      .catch((err) => {
-        console.log(err, "Failed to show profile");
-      });
+      .catch(() => {});
   }, []);
+
+  /* ================= HANDLE CHANGE ================= */
+  const handleChange = (e) => {
+    setProfile({ ...profile, [e.target.name]: e.target.value });
+  };
+
+  /* ================= SAVE (PATCH) ================= */
+  const handleSave = () => {
+    const { _id, ...payload } = profile; // PATCH only fields
+
+    axios
+      .patch(`${API}/${_id}`, payload, { headers: AUTH })
+      .then(() => {
+        setSuccess(true);
+        setTimeout(() => setSuccess(false), 2500);
+      })
+      .catch(() => {});
+  };
 
   return (
     <Box
       sx={{
         py: "60px",
+        minHeight: "85vh",
         background:
           "radial-gradient(circle at top, rgba(0,229,255,0.08), transparent 40%), #0b1220",
       }}
     >
       <Container maxWidth="sm">
-        <Typography
-          variant="h5"
-          gutterBottom
+        <Button
+          variant="contained"
+          onClick={() => history.push("/dashboard")}
           sx={{
-            color: "#fff",
+            fontWeight: 600,
+            color: "#000",
             mb: 2,
+            background: "linear-gradient(90deg, #00e5ff, #1de9b6)",
+            "&:hover": {
+              background: "linear-gradient(90deg, #1de9b6, #00e5ff)",
+            },
           }}
         >
+          <FaArrowLeft style={{ marginRight: "10px" }} />
+          Back to Dashboard
+        </Button>
+
+        <Typography variant="h5" sx={{ color: "#fff", mb: 2 }}>
           Company Profile
         </Typography>
 
         <Paper
           sx={{
             p: 3,
-            mb: 4,
             background: glassBg,
             backdropFilter: "blur(16px)",
             borderRadius: "18px",
@@ -130,76 +116,73 @@ const Company = () => {
             boxShadow: glowTeal,
           }}
         >
-          <Formik enableReinitialize initialValues={profile}>
-            {({ values }) => (
-              <Form>
-                <Stack spacing={2}>
-                  <Field
-                    name="name"
-                    // label="Company Name"
-                    as={TextField}
-                    fullWidth
-                    sx={fieldSx}
-                    value={values.name}
-                    disabled
-                  />
+          <Stack spacing={2}>
+            {success && <Alert severity="success">Profile Updated</Alert>}
 
-                  <Field
-                    name="gst"
-                    // label="GST Number"
-                    as={TextField}
-                    fullWidth
-                    sx={fieldSx}
-                    value={values.gst}
-                    disabled
-                  />
+            <TextField
+              label="Company Name"
+              name="name"
+              value={profile.name}
+              onChange={handleChange}
+              fullWidth
+              sx={fieldSx}
+            />
 
-                  <Field
-                    name="email"
-                    // label="Email"
-                    as={TextField}
-                    fullWidth
-                    sx={fieldSx}
-                    value={values.email}
-                    disabled
-                  />
+            <TextField
+              label="GST Number"
+              name="gst"
+              value={profile.gst}
+              onChange={handleChange}
+              fullWidth
+              sx={fieldSx}
+            />
 
-                  <Field
-                    name="phone"
-                    // label="Phone"
-                    as={TextField}
-                    fullWidth
-                    sx={fieldSx}
-                    value={values.phone}
-                    disabled
-                  />
+            <TextField
+              label="Email"
+              name="email"
+              value={profile.email}
+              onChange={handleChange}
+              fullWidth
+              sx={fieldSx}
+            />
 
-                  <Field
-                    name="address"
-                    // label="Address"
-                    as={TextField}
-                    fullWidth
-                    sx={fieldSx}
-                    value={values.address}
-                    disabled
-                  />
-                </Stack>
-              </Form>
-            )}
-          </Formik>
+            <TextField
+              label="Phone"
+              name="phone"
+              value={profile.phone}
+              onChange={handleChange}
+              fullWidth
+              sx={fieldSx}
+            />
 
-          <Button
-            variant="contained"
-            onClick={handleLogout}
-            color="error"
-            sx={{ mt: 3, fontWeight: 600 }}
-          >
-            Logout
-          </Button>
+            <TextField
+              label="Address"
+              name="address"
+              value={profile.address}
+              onChange={handleChange}
+              fullWidth
+              multiline
+              rows={3}
+              sx={fieldSx}
+            />
+
+            <Button
+              variant="contained"
+              onClick={handleSave}
+              sx={{
+                mt: 2,
+                fontWeight: 600,
+                background: "linear-gradient(135deg, #1de9b6, #00e5ff)",
+                color: "#000",
+              }}
+            >
+              Save Changes
+            </Button>
+          </Stack>
         </Paper>
       </Container>
     </Box>
   );
 };
 
-export default Company;
+export default CompanyProfile;

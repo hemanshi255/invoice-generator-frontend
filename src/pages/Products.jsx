@@ -90,7 +90,7 @@ const Products = () => {
     category: "",
     casNumber: "",
     price: "",
-    tax: "18",
+    tax: "",
     hazardLevel: "",
     safetyNotes: "",
   });
@@ -106,7 +106,7 @@ const Products = () => {
         },
       })
       .then((res) => {
-        setProducts(res.data.Data);
+        setProducts(res.data.Data || []);
       })
       .catch((err) => {
         console.log("GET ERROR ", err.response?.data);
@@ -313,7 +313,6 @@ const Products = () => {
                       as={TextField}
                       fullWidth
                       sx={fieldSx}
-                      disabled
                     />
 
                     <Field
@@ -391,7 +390,7 @@ const Products = () => {
               </TableHead>
               <TableBody>
                 {products.map((p, index) => (
-                  <TableRow key={index}>
+                  <TableRow key={p._id}>
                     <TableCell
                       sx={{ color: "#fff", textTransform: "capitalize" }}
                     >

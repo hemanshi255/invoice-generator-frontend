@@ -31,6 +31,7 @@ const Dashboard = () => {
         setActivePage={setActivePage}
         mobileOpen={mobileOpen}
         setMobileOpen={setMobileOpen}
+        onClose={() => setMobileOpen(false)}
       />
 
       {/* MAIN CONTENT */}

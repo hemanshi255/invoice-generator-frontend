@@ -75,6 +75,7 @@ const CreateInvoice = () => {
   const [customers, setCustomers] = useState([]);
   const [products, setProducts] = useState([]);
   const [inventories, setInventories] = useState([]);
+  const [invoices, setInvoices] = useState([]);
 
   const [snackbar, setSnackbar] = useState({
     open: false,
@@ -114,6 +115,12 @@ const CreateInvoice = () => {
         headers: { Authorization: "0xboU7GLQsRBYLkq" },
       })
       .then((res) => setInventories(res.data.Data));
+
+    axios
+      .get("https://generateapi.techsnack.online/api/invoiced", {
+        headers: { Authorization: "0xboU7GLQsRBYLkq" },
+      })
+      .then((res) => setInvoices(res.data.Data));
   }, []);
 
   const selectedProduct =
@@ -133,8 +140,28 @@ const CreateInvoice = () => {
         )
       : null;
 
-  // ---addItem---
+  // ---getSoldQty--
 
+  const getSoldQty = () => {
+    if (!product || !batch) return 0;
+
+    let sold = 0;
+
+    invoices.forEach((inv) => {
+      try {
+        const invItems = JSON.parse(inv.items || "[]");
+        invItems.forEach((item) => {
+          if (item.product === selectedProduct?.name && item.batch === batch) {
+            sold += Number(item.quantity);
+          }
+        });
+      } catch {}
+    });
+
+    return sold;
+  };
+
+  // ---addItem---
   const addItem = () => {
     if (!selectedProduct || !selectedInventory || !quantity) {
       setStockAlert("Please select product, batch and quantity");
@@ -145,8 +172,16 @@ const CreateInvoice = () => {
     const price = Number(selectedProduct.price);
     const tax = Number(selectedProduct.tax);
 
-    if (qty > selectedInventory.quantity) {
-      setStockAlert(`Only ${selectedInventory.quantity} items in stock`);
+    const soldQty = getSoldQty();
+    const availableQty = selectedInventory.quantity - soldQty;
+
+    if (availableQty <= 0) {
+      setStockAlert("Out of stock");
+      return;
+    }
+
+    if (qty > availableQty) {
+      setStockAlert(`Only ${availableQty} items left in stock`);
       return;
     }
 
@@ -158,6 +193,7 @@ const CreateInvoice = () => {
       ...prev,
       {
         product: selectedProduct.name,
+        productId: selectedProduct._id,
         batch,
         quantity: qty,
         price,
@@ -199,6 +235,7 @@ const CreateInvoice = () => {
       gstAmount,
       grandTotal,
     };
+
     await axios.post(
       "https://generateapi.techsnack.online/api/invoiced",
       payload,
@@ -209,9 +246,32 @@ const CreateInvoice = () => {
       }
     );
 
+    for (const item of items) {
+      const inv = inventories.find(
+        (i) =>
+          (i.product?._id === item.productId || i.product === item.productId) &&
+          i.batch === item.batch
+      );
+
+      if (inv) {
+        await axios.patch(
+          `https://generateapi.techsnack.online/api/inventories/${inv._id}`,
+          { quantity: inv.quantity - item.quantity },
+          {
+            headers: { Authorization: "0xboU7GLQsRBYLkq" },
+          }
+        );
+      }
+
+      if (!inv) {
+        console.error("Inventory not found for", item);
+        continue;
+      }
+    }
+
     setSnackbar({
       open: true,
-      message: "Invoiced Saved Successfully",
+      message: "Invoice Saved Successfully",
       severity: "success",
     });
 
@@ -316,7 +376,12 @@ const CreateInvoice = () => {
             sx={fieldSx}
           />
 
-          {stockAlert && <Alert severity="error">{stockAlert}</Alert>}
+          {selectedInventory && (
+            <Typography sx={{ color: "#1de9b6", mb: 1 }}>
+              Available Stock:{" "}
+              {Math.max(selectedInventory.quantity - getSoldQty(), 0)}
+            </Typography>
+          )}
 
           <Button
             variant="contained"
