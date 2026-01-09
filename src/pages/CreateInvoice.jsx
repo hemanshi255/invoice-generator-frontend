@@ -28,6 +28,8 @@ const fieldSx = {
   "& .MuiOutlinedInput-root": {
     borderRadius: "12px",
     mb: 2,
+    textTransform: "capitalize",
+
     "& fieldset": {
       borderColor: "#1de9b6",
     },
@@ -437,7 +439,11 @@ const CreateInvoice = () => {
             <TableBody>
               {items.map((item, i) => (
                 <TableRow key={i}>
-                  <TableCell sx={{ color: "#fff" }}>{item.product}</TableCell>
+                  <TableCell
+                    sx={{ color: "#fff", textTransform: "capitalize" }}
+                  >
+                    {item.product}
+                  </TableCell>
                   <TableCell sx={{ color: "#fff" }}>{item.batch}</TableCell>
                   <TableCell sx={{ color: "#fff" }}>{item.quantity}</TableCell>
                   <TableCell sx={{ color: "#fff" }}>{item.price}</TableCell>

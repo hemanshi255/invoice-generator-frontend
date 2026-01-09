@@ -28,6 +28,7 @@ const fieldSx = {
   "& .MuiInputBase-input": {
     color: "#d1d0d0ff",
     WebkitTextFillColor: "#d1d0d0ff",
+    textTransform: "capitalize",
   },
   "& .MuiOutlinedInput-root": {
     borderRadius: "12px",

@@ -1,6 +1,6 @@
 // src/pages/InvoiceDetail.jsx
 
-import { useEffect, useState } from "react";
+import { useEffect, useState, useRef } from "react";
 import { useParams, useHistory } from "react-router-dom";
 import {
   Container,
@@ -20,6 +20,8 @@ import { FaArrowLeft } from "react-icons/fa6";
 import { TableContainer } from "@mui/material";
 import Stack from "@mui/material/Stack";
 import { GoDotFill } from "react-icons/go";
+import html2canvas from "html2canvas";
+import jsPDF from "jspdf";
 
 const API = "https://generateapi.techsnack.online/api";
 
@@ -29,6 +31,28 @@ const glowCyan = "0 0 22px rgba(0,229,255,0.45)";
 const glowTeal = "0 0 22px rgba(29,233,182,0.45)";
 
 const InvoiceDetail = () => {
+  const invoiceRef = useRef();
+
+  const downloadPDF = async () => {
+    const element = invoiceRef.current;
+
+    const canvas = await html2canvas(element, {
+      scale: 2,
+      useCORS: true,
+    });
+
+    const imgData = canvas.toDataURL("image/png");
+
+    const pdf = new jsPDF("p", "mm", "a4");
+
+    const pdfWidth = pdf.internal.pageSize.getWidth();
+    const pdfHeight = (canvas.height * pdfWidth) / canvas.width;
+
+    pdf.addImage(imgData, "PNG", 0, 0, pdfWidth, pdfHeight);
+
+    pdf.save(`Invoice-${invoice.invoiceNumber}.pdf`);
+  };
+
   const { id } = useParams();
   const history = useHistory();
 
@@ -147,6 +171,7 @@ const InvoiceDetail = () => {
         </Typography>
 
         <Paper
+          ref={invoiceRef}
           sx={{
             p: 4,
             background: glassBg,
@@ -372,6 +397,23 @@ const InvoiceDetail = () => {
             })}
           </Box>
         </Paper>
+
+        <Button
+          variant="contained"
+          onClick={downloadPDF}
+          sx={{
+            mt: 3,
+            ml: 2,
+            fontWeight: 600,
+            color: "#000",
+            background: "linear-gradient(90deg, #1de9b6, #00e5ff)",
+            "&:hover": {
+              background: "linear-gradient(90deg, #00e5ff, #1de9b6)",
+            },
+          }}
+        >
+          Download PDF
+        </Button>
       </Container>
     </Box>
   );

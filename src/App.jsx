@@ -33,7 +33,6 @@ function AppRoutes() {
         {isLoggedIn ? <Dashboard /> : <Redirect to="/login" />}
       </Route>
 
-      {/* Products / Inventory / Customers / Company / CreateInvoice */}
       <Route path="/products">
         {isLoggedIn ? <Products /> : <Redirect to="/login" />}
       </Route>
@@ -50,22 +49,18 @@ function AppRoutes() {
         {isLoggedIn ? <CreateInvoice /> : <Redirect to="/login" />}
       </Route>
 
-      {/* Invoices list */}
       <Route exact path="/invoices">
         {isLoggedIn ? <Invoices /> : <Redirect to="/login" />}
       </Route>
 
-      {/* Invoice Detail */}
       <Route path="/invoices/:id">
         {isLoggedIn ? <InvoiceDetail /> : <Redirect to="/login" />}
       </Route>
 
-      {/* Root redirect */}
       <Route exact path="/">
         {isLoggedIn ? <Redirect to="/dashboard" /> : <Redirect to="/login" />}
       </Route>
 
-      {/* Fallback */}
       <Route path="*">
         <Redirect to="/" />
       </Route>

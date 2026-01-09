@@ -23,6 +23,7 @@ const fieldSx = {
   "& .MuiInputBase-input": { color: "#d1d0d0ff" },
   "& .MuiOutlinedInput-root": {
     borderRadius: "12px",
+    textTransform: "capitalize",
     "& fieldset": { borderColor: "#1de9b6" },
     "&:hover fieldset": { borderColor: "#1de9b6" },
     "&.Mui-focused fieldset": { borderColor: "#00e5ff" },

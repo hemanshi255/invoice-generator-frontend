@@ -104,7 +104,9 @@ const Invoices = () => {
                   <TableCell sx={{ color: "#fff" }}>
                     {inv.invoiceNumber}
                   </TableCell>
-                  <TableCell sx={{ color: "#fff" }}>
+                  <TableCell
+                    sx={{ color: "#fff", textTransform: "capitalize" }}
+                  >
                     {inv.customer?.name || inv.customer?._id || "N/A"}
                   </TableCell>
                   <TableCell sx={{ color: "#fff" }}>{inv.date}</TableCell>

@@ -16,6 +16,7 @@ import {
   Alert,
   Snackbar,
   Paper,
+  capitalize,
 } from "@mui/material";
 import Box from "@mui/material/Box";
 import { Formik, Form, Field } from "formik";
@@ -28,9 +29,11 @@ const fieldSx = {
   "& .MuiInputBase-input": {
     color: "#d1d0d0ff",
     WebkitTextFillColor: "#d1d0d0ff",
+    textTransform: "capitalize",
   },
   "& .MuiOutlinedInput-root": {
     borderRadius: "12px",
+    textTransform: "capitalize",
     "& fieldset": {
       borderColor: "#1de9b6",
     },
@@ -424,10 +427,16 @@ const Products = () => {
                     >
                       {p.name}
                     </TableCell>
-                    <TableCell sx={{ color: "#fff" }}>{p.category}</TableCell>
+                    <TableCell
+                      sx={{ color: "#fff", textTransform: "capitalize" }}
+                    >
+                      {p.category}
+                    </TableCell>
                     <TableCell sx={{ color: "#fff" }}>{p.price}</TableCell>
                     <TableCell sx={{ color: "#fff" }}>{p.tax}</TableCell>
-                    <TableCell sx={{ color: "#fff" }}>
+                    <TableCell
+                      sx={{ color: "#fff", textTransform: "capitalize" }}
+                    >
                       {p.category === "equipment" ? "-" : p.hazardLevel}
                     </TableCell>
                     <TableCell>
