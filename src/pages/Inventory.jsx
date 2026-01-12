@@ -309,84 +309,93 @@ const Inventory = () => {
               initialValues={ini}
               onSubmit={handleData}
             >
-              {({ values, setFieldValue }) => (
-                <Form>
-                  <Stack spacing={2}>
-                    <Field
-                      name="product"
-                      label="Product"
-                      as={TextField}
-                      value={values.product}
-                      onChange={(e) => setFieldValue("product", e.target.value)}
-                      select
-                      fullWidth
-                      sx={fieldSx}
-                    >
-                      <MenuItem value="">Select Product</MenuItem>
-                      {products.map((product) => (
-                        <MenuItem
-                          key={product._id}
-                          value={product._id}
-                          sx={{ textTransform: "capitalize" }}
-                        >
-                          {product.name}
-                        </MenuItem>
-                      ))}
-                    </Field>
+              {({ values, setFieldValue }) => {
+                const selectedProduct = products.find(
+                  (p) => p._id === values.product
+                );
 
-                    <Field
-                      name="batch"
-                      label="Batch Number"
-                      as={TextField}
-                      fullWidth
-                      sx={fieldSx}
-                      disabled={products?.category === "equipment"}
-                    />
+                return (
+                  <Form>
+                    <Stack spacing={2}>
+                      <Field
+                        name="product"
+                        label="Product"
+                        as={TextField}
+                        value={values.product}
+                        onChange={(e) =>
+                          setFieldValue("product", e.target.value)
+                        }
+                        select
+                        fullWidth
+                        sx={fieldSx}
+                      >
+                        <MenuItem value="">Select Product</MenuItem>
+                        {products.map((product) => (
+                          <MenuItem
+                            key={product._id}
+                            value={product._id}
+                            sx={{ textTransform: "capitalize" }}
+                          >
+                            {product.name}
+                          </MenuItem>
+                        ))}
+                      </Field>
 
-                    <Field
-                      name="expiry"
-                      label="Expiry Date"
-                      as={TextField}
-                      fullWidth
-                      sx={fieldSx}
-                    />
+                      <Field
+                        name="batch"
+                        label="Batch Number"
+                        as={TextField}
+                        fullWidth
+                        sx={fieldSx}
+                      />
 
-                    <Field
-                      name="quantity"
-                      type="number"
-                      label="Quantity"
-                      as={TextField}
-                      fullWidth
-                      sx={fieldSx}
-                    />
+                      <Field
+                        name="expiry"
+                        label="Expiry Date"
+                        as={TextField}
+                        fullWidth
+                        sx={fieldSx}
+                        disabled={selectedProduct?.category === "equipment"}
+                      />
 
-                    <Field
-                      name="location"
-                      label="Storage Location"
-                      as={TextField}
-                      fullWidth
-                      sx={fieldSx}
-                    />
+                      <Field
+                        name="quantity"
+                        type="number"
+                        label="Quantity"
+                        as={TextField}
+                        fullWidth
+                        sx={fieldSx}
+                      />
 
-                    <Button
-                      variant="contained"
-                      type="submit"
-                      sx={{
-                        mt: 2,
-                        fontWeight: 600,
-                        color: "#000",
-                        background: "linear-gradient(90deg, #00e5ff, #1de9b6)",
-                        "&:hover": {
+                      <Field
+                        name="location"
+                        label="Storage Location"
+                        as={TextField}
+                        fullWidth
+                        sx={fieldSx}
+                      />
+
+                      <Button
+                        variant="contained"
+                        type="submit"
+                        sx={{
+                          mt: 2,
+                          fontWeight: 600,
+                          color: "#000",
                           background:
-                            "linear-gradient(90deg, #1de9b6, #00e5ff)",
-                        },
-                      }}
-                    >
-                      Add Inventory
-                    </Button>
-                  </Stack>
-                </Form>
-              )}
+                            "linear-gradient(90deg, #00e5ff, #1de9b6)",
+                          "&:hover": {
+                            background:
+                              "linear-gradient(90deg, #1de9b6, #00e5ff)",
+                          },
+                        }}
+                      >
+                        Add Inventory
+                      </Button>
+                    </Stack>
+                  </Form>
+                );
+              }}
             </Formik>
           </Paper>
           <Typography variant="h6" gutterBottom sx={{ color: "#fff", mb: 2 }}>
@@ -426,7 +435,9 @@ const Inventory = () => {
                       {i.product?.name}
                     </TableCell>
                     <TableCell sx={{ color: "#fff" }}>{i.batch}</TableCell>
-                    <TableCell sx={{ color: "#fff" }}>{i.expiry}</TableCell>
+                    <TableCell sx={{ color: "#fff" }}>
+                      {i.product?.category === "equipment" ? "-" : i.expiry}
+                    </TableCell>
                     <TableCell sx={{ color: "#fff" }}>{i.quantity}</TableCell>
                     <TableCell>
                       <Button

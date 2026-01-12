@@ -261,24 +261,26 @@ const CreateInvoice = () => {
 
     for (const item of items) {
       const inv = inventories.find(
-        (i) =>
-          (i.product?._id === item.productId || i.product === item.productId) &&
-          i.batch === item.batch
+        (i) => i.product?._id === item.productId && i.batch === item.batch
       );
 
       if (inv) {
-        await axios.patch(
-          `https://generateapi.techsnack.online/api/inventories/${inv._id}`,
-          { quantity: inv.quantity - item.quantity },
-          {
-            headers: { Authorization: "0xboU7GLQsRBYLkq" },
-          }
+        try {
+          await axios.patch(
+            `https://generateapi.techsnack.online/api/inventories/${inv._id}`,
+            { quantity: inv.quantity - item.quantity },
+            { headers: { Authorization: "0xboU7GLQsRBYLkq" } }
+          );
+        } catch (error) {
+          console.error("Inventory update error for", inv._id, error.message);
+        }
+      } else {
+        console.warn(
+          "No inventory found for product:",
+          item.product,
+          "batch:",
+          item.batch
         );
-      }
-
-      if (!inv) {
-        console.error("Inventory not found for", item);
-        continue;
       }
     }
 

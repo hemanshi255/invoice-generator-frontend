@@ -66,7 +66,6 @@ const Topbar = ({ onMenuClick }) => {
         top: 0,
         left: 0,
         right: 0,
-        width: "100%",
         height: TOPBAR_HEIGHT,
         background:
           "linear-gradient(90deg, rgba(8, 24, 40, 0.85), rgba(13,76,96,0.95), rgba(0,188,212,0.95))",
@@ -80,7 +79,11 @@ const Topbar = ({ onMenuClick }) => {
         backdropFilter: dashboardTheme.blur.glass,
         zIndex: (theme) => theme.zIndex.drawer + 1,
         margin: "12px",
-        maxWidth: { md: "calc(100% - 48px)" },
+        width: {
+          xs: "calc(100% - 16px)",
+          sm: "calc(100% - 24px)",
+          md: "calc(100% - 48px)",
+        },
         mx: "auto",
       }}
     >

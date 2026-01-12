@@ -8,7 +8,6 @@ import { IoPersonAddOutline } from "react-icons/io5";
 import { LiaFileInvoiceDollarSolid } from "react-icons/lia";
 import dashboardTheme from "../../styles/DashboardTheme";
 import axios from "axios";
-import LowStockAlert from "./LowStockAlert";
 
 const API = "https://generateapi.techsnack.online/api";
 
@@ -171,8 +170,6 @@ const DashboardCards = () => {
           </Grid>
         ))}
       </Grid>
-
-      <LowStockAlert></LowStockAlert>
     </>
   );
 };

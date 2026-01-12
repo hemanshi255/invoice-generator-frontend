@@ -35,7 +35,7 @@ const fieldSx = {
 const API = "https://generateapi.techsnack.online/api/profile";
 const AUTH = { Authorization: "0xboU7GLQsRBYLkq" };
 
-const CompanyProfile = () => {
+const Company = () => {
   const history = useHistory();
 
   const [profile, setProfile] = useState({
@@ -188,4 +188,4 @@ const CompanyProfile = () => {
   );
 };
 
-export default CompanyProfile;
+export default Company;
