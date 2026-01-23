@@ -154,9 +154,7 @@ const Login = () => {
           <Paper
             sx={{
               p: 4,
-              backgroundColor: "#030709",
-              color: "#000",
-              boxShadow: " 0px 0px 15px 5px #1de9b6",
+              borderRadius: "18px",
               animation: "pulse 2.0s ease-in-out infinite",
               "@keyframes pulse": {
                 "0%": {
@@ -171,9 +169,6 @@ const Login = () => {
               },
             }}
           >
-            <Typography variant="h5" gutterBottom sx={{ color: "#fff" }}>
-              Login
-            </Typography>
             {isLoginForm ? (
               // --login-form--
 
@@ -184,6 +179,13 @@ const Login = () => {
               >
                 {({ values }) => (
                   <Form>
+                    <Typography
+                      variant="h5"
+                      gutterBottom
+                      sx={{ color: "#000" }}
+                    >
+                      Login
+                    </Typography>
                     <Field
                       name="email"
                       type="email"
@@ -214,12 +216,8 @@ const Login = () => {
                         mb: 2,
                         mt: 2,
                         fontWeight: 600,
-                        color: "#000",
-                        background: "linear-gradient(90deg, #00e5ff, #1de9b6)",
-                        "&:hover": {
-                          background:
-                            "linear-gradient(90deg, #1de9b6, #00e5ff)",
-                        },
+                        color: "#fff",
+                        backgroundColor: "#0f2a44",
                       }}
                     >
                       Login
@@ -254,6 +252,13 @@ const Login = () => {
               >
                 {({ values }) => (
                   <Form>
+                    <Typography
+                      variant="h5"
+                      gutterBottom
+                      sx={{ color: "#000" }}
+                    >
+                      Sign Up
+                    </Typography>
                     <Field
                       name="name"
                       label="Name"
@@ -293,12 +298,8 @@ const Login = () => {
                         mb: 2,
                         mt: 2,
                         fontWeight: 600,
-                        color: "#000",
-                        background: "linear-gradient(90deg, #00e5ff, #1de9b6)",
-                        "&:hover": {
-                          background:
-                            "linear-gradient(90deg, #1de9b6, #00e5ff)",
-                        },
+                        color: "#fff",
+                        backgroundColor: "#0f2a44",
                       }}
                     >
                       Sign Up
