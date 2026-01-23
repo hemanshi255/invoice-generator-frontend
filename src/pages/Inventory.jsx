@@ -26,54 +26,105 @@ import { MdEdit } from "react-icons/md";
 
 const fieldSx = {
   "& .MuiInputBase-input": {
-    color: "#d1d0d0ff",
-    WebkitTextFillColor: "#d1d0d0ff",
+    color: "#1e293b",
+    backgroundColor: "#ffffff",
     textTransform: "capitalize",
+    fontSize: "14px",
   },
+
   "& .MuiOutlinedInput-root": {
-    borderRadius: "12px",
+    borderRadius: "6px",
+    backgroundColor: "#ffffff",
+
     "& fieldset": {
-      borderColor: "#1de9b6",
+      borderColor: "#cbd5e1",
     },
+
     "&:hover fieldset": {
-      borderColor: "#1de9b6",
+      borderColor: "#64748b",
     },
+
     "&.Mui-focused fieldset": {
-      borderColor: "#00e5ff",
+      borderColor: "#1e3a8a",
+      borderWidth: "1.5px",
     },
   },
-  "& select": {
-    backgroundColor: "transparent",
-    color: "#a8a7a7ff",
-  },
+
   "& .MuiInputLabel-root": {
-    color: "#00e5ff",
+    color: "#475569",
+    fontSize: "13px",
   },
+
   "& .MuiInputLabel-root.Mui-focused": {
-    color: "#1de9b6",
+    color: "#1e3a8a",
   },
+
+  "& select": {
+    backgroundColor: "#ffffff",
+    color: "#1e293b",
+  },
+
   "& .MuiMenuItem-root": {
-    color: "#00e5ff",
-    backgroundColor: "#030709",
+    fontSize: "14px",
+    color: "#1e293b",
   },
+
   "& .MuiMenuItem-root.Mui-selected": {
-    backgroundColor: "rgba(0,229,255,0.15)",
+    backgroundColor: "#e0e7ff",
   },
+
+  "& .MuiMenuItem-root:hover": {
+    backgroundColor: "#f1f5f9",
+  },
+
   "& .MuiOutlinedInput-root.Mui-disabled fieldset": {
-    borderColor: "#00e5ff",
+    borderColor: "#e2e8f0",
   },
+
   "& .MuiInputLabel-root.Mui-disabled": {
-    color: "#00e5ff",
+    color: "#94a3b8",
   },
+
   "& .MuiInputBase-input.Mui-disabled": {
-    WebkitTextFillColor: "#b0f7ff",
+    WebkitTextFillColor: "#94a3b8",
   },
 };
 
-const glassBg = "rgba(255,255,255,0.04)";
-const glassBorder = "rgba(0,229,255,0.25)";
-const glowCyan = "0 0 22px rgba(0,229,255,0.45)";
-const glowTeal = "0 0 22px rgba(29,233,182,0.45)";
+const tableContainerSx = {
+  backgroundColor: "#ffffff",
+  borderRadius: "8px",
+  border: "1px solid #e2e8f0",
+  boxShadow: "none",
+  overflow: "auto",
+};
+
+const tableHeadCellSx = {
+  fontWeight: 600,
+  fontSize: "13px",
+  color: "#1e293b",
+  backgroundColor: "#f8fafc",
+  borderBottom: "1px solid #e2e8f0",
+};
+
+const tableBodyCellSx = {
+  fontSize: "14px",
+  color: "#334155",
+  borderBottom: "1px solid #f1f5f9",
+  textTransform: "capitalize",
+};
+
+const tableRowSx = {
+  "&:hover": {
+    backgroundColor: "#f8fafc",
+  },
+};
+
+const actionBtnSx = {
+  minWidth: "36px",
+  height: "36px",
+  borderRadius: "6px",
+  boxShadow: "none",
+};
 
 const Inventory = () => {
   const [inventory, setInventory] = useState([]);
@@ -239,8 +290,7 @@ const Inventory = () => {
       <Box
         sx={{
           py: "60px",
-          background:
-            "radial-gradient(circle at top, rgba(0,229,255,0.08), transparent 40%), #0b1220",
+          backgroundColor: "#dddddd",
         }}
       >
         <Container maxWidth="md">
@@ -248,7 +298,7 @@ const Inventory = () => {
             variant="h5"
             gutterBottom
             sx={{
-              color: "#fff",
+              color: "#000",
               mb: 2,
             }}
           >
@@ -261,11 +311,7 @@ const Inventory = () => {
             sx={{
               p: 3,
               mb: 4,
-              background: glassBg,
-              backdropFilter: "blur(16px)",
               borderRadius: "18px",
-              border: `1px solid ${glassBorder}`,
-              boxShadow: glowTeal,
             }}
           >
             <Typography
@@ -273,7 +319,7 @@ const Inventory = () => {
               sx={{
                 fontFamily: "monospace",
                 fontStyle: "italic",
-                color: "#fff",
+                color: "#000",
                 mb: 2,
               }}
             >
@@ -286,9 +332,9 @@ const Inventory = () => {
               onSubmit={handleData}
             >
               {({ values, setFieldValue }) => {
-                const selectedProduct = Array.isArray(products)
-                  ? products.find((p) => p._id === values.product)
-                  : null;
+                const selectedProduct = products.find(
+                  (p) => p._id === values.product,
+                );
 
                 return (
                   <Form>
@@ -357,13 +403,8 @@ const Inventory = () => {
                         sx={{
                           mt: 2,
                           fontWeight: 600,
-                          color: "#000",
-                          background:
-                            "linear-gradient(90deg, #00e5ff, #1de9b6)",
-                          "&:hover": {
-                            background:
-                              "linear-gradient(90deg, #1de9b6, #00e5ff)",
-                          },
+                          color: "#fff",
+                          backgroundColor: "#0f2a44",
                         }}
                       >
                         Add Inventory
@@ -374,7 +415,7 @@ const Inventory = () => {
               }}
             </Formik>
           </Paper>
-          <Typography variant="h6" gutterBottom sx={{ color: "#fff", mb: 2 }}>
+          <Typography variant="h6" gutterBottom sx={{ color: "#000", mb: 2 }}>
             Inventory List
           </Typography>
 
@@ -383,38 +424,31 @@ const Inventory = () => {
           <TableContainer
             component={Paper}
             sx={{
-              overflowX: "auto",
-              background: glassBg,
-              backdropFilter: "blur(16px)",
-              borderRadius: "18px",
-              border: `1px solid ${glassBorder}`,
-              boxShadow: glowCyan,
+              tableContainerSx,
             }}
           >
             <Table sx={{ background: "transparent", color: "#fff" }}>
               <TableHead>
                 <TableRow>
-                  <TableCell sx={{ color: "#00e5ff" }}>Product</TableCell>
-                  <TableCell sx={{ color: "#00e5ff" }}>Batch</TableCell>
-                  <TableCell sx={{ color: "#00e5ff" }}>Expiry</TableCell>
-                  <TableCell sx={{ color: "#00e5ff" }}>Qty</TableCell>
-                  <TableCell sx={{ color: "#00e5ff" }}>Edit</TableCell>
-                  <TableCell sx={{ color: "#00e5ff" }}>Delete</TableCell>
+                  <TableCell sx={tableHeadCellSx}>Product</TableCell>
+                  <TableCell sx={tableHeadCellSx}>Batch</TableCell>
+                  <TableCell sx={tableHeadCellSx}>Expiry</TableCell>
+                  <TableCell sx={tableHeadCellSx}>Qty</TableCell>
+                  <TableCell sx={tableHeadCellSx}>Edit</TableCell>
+                  <TableCell sx={tableHeadCellSx}>Delete</TableCell>
                 </TableRow>
               </TableHead>
               <TableBody>
                 {inventory.map((i, index) => (
-                  <TableRow key={index}>
-                    <TableCell
-                      sx={{ color: "#fff", textTransform: "capitalize" }}
-                    >
+                  <TableRow key={index} sx={tableRowSx}>
+                    <TableCell sx={tableBodyCellSx}>
                       {i.product?.name}
                     </TableCell>
-                    <TableCell sx={{ color: "#fff" }}>{i.batch}</TableCell>
-                    <TableCell sx={{ color: "#fff" }}>
+                    <TableCell sx={tableBodyCellSx}>{i.batch}</TableCell>
+                    <TableCell sx={tableBodyCellSx}>
                       {i.product?.category === "equipment" ? "-" : i.expiry}
                     </TableCell>
-                    <TableCell sx={{ color: "#fff" }}>{i.quantity}</TableCell>
+                    <TableCell sx={tableBodyCellSx}>{i.quantity}</TableCell>
                     <TableCell>
                       <Button
                         variant="outlined"
@@ -422,9 +456,9 @@ const Inventory = () => {
                         size="small"
                         onClick={() => editData(i._id)}
                         sx={{
-                          borderColor: "#00e5ff",
-                          color: "#00e5ff",
-                          boxShadow: "0 0 12px rgba(0,229,255,0.45)",
+                          ...actionBtnSx,
+                          borderColor: "#1e3a8a",
+                          color: "#1e3a8a",
                         }}
                       >
                         <MdEdit />
@@ -437,9 +471,9 @@ const Inventory = () => {
                         size="small"
                         onClick={() => deleteData(i._id)}
                         sx={{
-                          borderColor: "#ff5252",
-                          color: "#ff5252",
-                          boxShadow: "0 0 12px rgba(255,82,82,0.45)",
+                          ...actionBtnSx,
+                          borderColor: "#dc2626",
+                          color: "#dc2626",
                         }}
                       >
                         <MdDelete />
