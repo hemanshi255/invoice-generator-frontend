@@ -1,34 +1,27 @@
 // App.jsx
-import React, { useContext, useEffect } from "react";
+import React, { useContext } from "react";
 import {
   BrowserRouter as Router,
   Route,
   Switch,
   Redirect,
 } from "react-router-dom";
-import { AppProvider, AppContext } from "./context/AppContext";
+import { AppContext } from "./context/AppContext";
 
 import Login from "./pages/Login";
 import Dashboard from "./pages/Dashboard";
-import Invoices from "./pages/Invoices";
-import InvoiceDetail from "./pages/InvoiceDetail";
-import Company from "./pages/Company";
 import Products from "./pages/Products";
 import Inventory from "./pages/Inventory";
-import Customers from "./pages/Customers";
-import CreateInvoice from "./pages/CreateInvoice";
 
 function AppRoutes() {
   const { isLoggedIn } = useContext(AppContext);
 
   return (
     <Switch>
-      {/* Login */}
       <Route path="/login">
         {isLoggedIn ? <Redirect to="/dashboard" /> : <Login />}
       </Route>
 
-      {/* Dashboard */}
       <Route path="/dashboard">
         {isLoggedIn ? <Dashboard /> : <Redirect to="/login" />}
       </Route>
@@ -36,48 +29,22 @@ function AppRoutes() {
       <Route path="/products">
         {isLoggedIn ? <Products /> : <Redirect to="/login" />}
       </Route>
+
       <Route path="/inventory">
         {isLoggedIn ? <Inventory /> : <Redirect to="/login" />}
       </Route>
-      <Route path="/customers">
-        {isLoggedIn ? <Customers /> : <Redirect to="/login" />}
-      </Route>
-      <Route path="/account">
-        {isLoggedIn ? <Company /> : <Redirect to="/login" />}
-      </Route>
-      <Route path="/create-invoice">
-        {isLoggedIn ? <CreateInvoice /> : <Redirect to="/login" />}
-      </Route>
-
-      <Route exact path="/invoices">
-        {isLoggedIn ? <Invoices /> : <Redirect to="/login" />}
-      </Route>
-
-      <Route path="/invoices/:id">
-        {isLoggedIn ? <InvoiceDetail /> : <Redirect to="/login" />}
-      </Route>
 
       <Route exact path="/">
-        {isLoggedIn ? <Redirect to="/dashboard" /> : <Redirect to="/login" />}
-      </Route>
-
-      <Route path="*">
-        <Redirect to="/" />
+        <Redirect to="/login" />
       </Route>
     </Switch>
   );
 }
 
-function App() {
+export default function App() {
   return (
-    <AppProvider>
-      <Router>
-        <AppRoutes />
-      </Router>
-    </AppProvider>
+    <Router>
+      <AppRoutes />
+    </Router>
   );
 }
-
-export default App;
-
-// 0xboU7GLQsRBYLkq

@@ -1,25 +1,16 @@
 // src/context/AppContext.jsx
 
-import { createContext, useState, useEffect } from "react";
+import { createContext, useState } from "react";
 
 export const AppContext = createContext();
 
 export const AppProvider = ({ children }) => {
-  const [isLoggedIn, setIsLoggedIn] = useState(() => {
-    return JSON.parse(localStorage.getItem("isLoggedIn")) || false;
-  });
-
-  useEffect(() => {
-    localStorage.setItem("isLoggedIn", JSON.stringify(isLoggedIn));
-  }, [isLoggedIn]);
+  const [isLoggedIn, setIsLoggedIn] = useState(
+    localStorage.getItem("isAdmin") === "true",
+  );
 
   return (
-    <AppContext.Provider
-      value={{
-        isLoggedIn,
-        setIsLoggedIn,
-      }}
-    >
+    <AppContext.Provider value={{ isLoggedIn, setIsLoggedIn }}>
       {children}
     </AppContext.Provider>
   );

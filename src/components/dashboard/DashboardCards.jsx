@@ -9,8 +9,6 @@ import { LiaFileInvoiceDollarSolid } from "react-icons/lia";
 import dashboardTheme from "../../styles/DashboardTheme";
 import axios from "axios";
 
-const API = "https://generateapi.techsnack.online/api";
-
 const cards = [
   {
     label: "Total Products",
@@ -46,54 +44,6 @@ const DashboardCards = () => {
     invoices: 0,
   });
 
-  useEffect(() => {
-    // Fetch products
-    axios
-      .get(`${API}/products`, {
-        headers: { Authorization: "0xboU7GLQsRBYLkq" },
-      })
-      .then((res) =>
-        setCounts((prev) => ({ ...prev, products: res.data.Data?.length || 0 }))
-      )
-      .catch(() => {});
-
-    // Fetch inventories
-    axios
-      .get(`${API}/inventories`, {
-        headers: { Authorization: "0xboU7GLQsRBYLkq" },
-      })
-      .then((res) =>
-        setCounts((prev) => ({
-          ...prev,
-          inventory: res.data.Data?.length || 0,
-        }))
-      )
-      .catch(() => {});
-
-    // Fetch customers
-    axios
-      .get(`${API}/customers`, {
-        headers: { Authorization: "0xboU7GLQsRBYLkq" },
-      })
-      .then((res) =>
-        setCounts((prev) => ({
-          ...prev,
-          customers: res.data.Data?.length || 0,
-        }))
-      )
-      .catch(() => {});
-
-    // Fetch invoices
-    axios
-      .get(`${API}/invoiced`, {
-        headers: { Authorization: "0xboU7GLQsRBYLkq" },
-      })
-      .then((res) =>
-        setCounts((prev) => ({ ...prev, invoices: res.data.Data?.length || 0 }))
-      )
-      .catch(() => {});
-  }, []);
-
   return (
     <>
       <Grid container spacing={3}>
@@ -105,21 +55,8 @@ const DashboardCards = () => {
                 p: 3,
                 height: 130,
 
-                background: `linear-gradient(
-      135deg,
-      ${card.glow}33,
-      rgba(8,18,32,0.95)
-    )`,
-
-                backdropFilter: "blur(16px)",
-                borderRadius: "18px",
-
-                border: `1px solid ${card.glow}55`,
-
-                boxShadow: `
-      inset 0 -18px 35px ${card.glow}66,
-      0 0 40px ${card.glow}55
-    `,
+                backgroundColor: "#0f2a44",
+                border: "1px solid #e0e0e0",
 
                 display: "flex",
                 flexDirection: "column",
@@ -129,10 +66,6 @@ const DashboardCards = () => {
 
                 "&:hover": {
                   transform: "translateY(-6px)",
-                  boxShadow: `
-        inset 0 -22px 40px ${card.glow}88,
-        0 0 55px ${card.glow}
-      `,
                 },
               }}
             >
@@ -154,7 +87,7 @@ const DashboardCards = () => {
                   textShadow: "0 0 10px rgba(0,229,255,0.35)",
                 }}
               >
-                {String(counts[card.valueKey])}
+                1
               </Typography>
 
               <Typography

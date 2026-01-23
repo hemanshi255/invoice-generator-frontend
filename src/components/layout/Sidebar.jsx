@@ -38,9 +38,8 @@ const Sidebar = ({ mobileOpen, onClose, activePage, setActivePage }) => {
       sx={{
         height: "100%",
         width: drawerWidth,
-        background: dashboardTheme.colors.sidebarGradient,
-        backdropFilter: dashboardTheme.blur.glass,
-        color: dashboardTheme.colors.textPrimary,
+        backgroundColor: "#0f2a44",
+        color: "#ffffff",
       }}
     >
       <Toolbar />
@@ -57,37 +56,15 @@ const Sidebar = ({ mobileOpen, onClose, activePage, setActivePage }) => {
                   onClose && onClose();
                 }}
                 sx={{
-                  borderRadius: "16px",
-                  background: isActive
-                    ? dashboardTheme.colors.glassBg
+                  borderRadius: "4px",
+                  mx: 1,
+                  my: 0.5,
+                  backgroundColor: isActive
+                    ? "rgba(255,255,255,0.15)"
                     : "transparent",
-
-                  boxShadow: isActive ? dashboardTheme.glow.active : "none",
-
-                  border: isActive
-                    ? `1px solid ${dashboardTheme.colors.glassBorder}`
-                    : "1px solid transparent",
-                  transition: "0.3s",
                   "&:hover": {
-                    background: dashboardTheme.colors.hoverItem,
+                    backgroundColor: "rgba(255,255,255,0.1)",
                   },
-                  "&::before": isActive
-                    ? {
-                        content: '""',
-                        position: "absolute",
-                        left: "6px",
-                        top: "12%",
-                        height: "76%",
-                        width: "4px",
-                        borderRadius: "8px",
-                        background: "rgba(0,229,255,0.85)",
-                        filter: "blur(1.5px)",
-                        boxShadow: `
-          0 0 10px rgba(0,229,255,0.8),
-          0 0 18px rgba(0,229,255,0.6)
-        `,
-                      }
-                    : {},
                 }}
               >
                 <ListItemIcon
@@ -130,10 +107,8 @@ const Sidebar = ({ mobileOpen, onClose, activePage, setActivePage }) => {
             width: drawerWidth,
             marginTop: "96px",
             height: "calc(100vh - 96px)",
-            background: dashboardTheme.colors.glassBg,
-            backdropFilter: dashboardTheme.blur.glass,
-            borderRight: `1px solid ${dashboardTheme.colors.glassBorder}`,
-            boxShadow: dashboardTheme.glow.card,
+            backgroundColor: "#0f2a44",
+            boxShadow: "none",
           },
         }}
       >
@@ -151,10 +126,8 @@ const Sidebar = ({ mobileOpen, onClose, activePage, setActivePage }) => {
             width: drawerWidth,
             marginTop: "96px",
             height: "calc(100vh - 96px)",
-            background: dashboardTheme.colors.glassBg,
-            backdropFilter: dashboardTheme.blur.glass,
-            borderRight: `1px solid ${dashboardTheme.colors.glassBorder}`,
-            boxShadow: dashboardTheme.glow.card,
+            backgroundColor: "#0f2a44",
+            boxShadow: "none",
           },
         }}
         open

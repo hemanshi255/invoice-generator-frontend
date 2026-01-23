@@ -7,10 +7,8 @@ import Sidebar from "../components/layout/Sidebar";
 import DashboardCards from "../components/dashboard/DashboardCards";
 import Products from "./Products";
 import Inventory from "./Inventory";
-import Customers from "./Customers";
-import CreateInvoice from "./CreateInvoice";
-import Invoices from "./Invoices";
 import dashboardTheme from "../styles/DashboardTheme";
+
 const TOPBAR_HEIGHT = 72;
 
 const Dashboard = () => {
@@ -51,9 +49,6 @@ const Dashboard = () => {
           {activePage === "dashboard" && <DashboardCards />}
           {activePage === "products" && <Products />}
           {activePage === "inventory" && <Inventory />}
-          {activePage === "customers" && <Customers />}
-          {activePage === "create-invoice" && <CreateInvoice />}
-          {activePage === "invoices" && <Invoices />}
         </Box>
       </Box>
     </Box>

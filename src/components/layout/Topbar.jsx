@@ -32,8 +32,7 @@ const menuItemStyle = {
   my: 0.5,
   transition: "0.25s",
   "&:hover": {
-    background: "rgba(0,229,255,0.15)",
-    boxShadow: "0 0 12px rgba(0,229,255,0.6)",
+    backgroundColor: "#446b9d",
   },
 };
 
@@ -53,9 +52,9 @@ const Topbar = ({ onMenuClick }) => {
   };
 
   const handleLogout = () => {
-    localStorage.removeItem("isLoggedIn");
-    setIsLoggedIn(false);
-    history.push("/login");
+    localStorage.removeItem("isAdmin");
+    localStorage.removeItem("user");
+    window.location.href = "/login";
   };
 
   return (
@@ -67,15 +66,10 @@ const Topbar = ({ onMenuClick }) => {
         left: 0,
         right: 0,
         height: TOPBAR_HEIGHT,
-        background:
-          "linear-gradient(90deg, rgba(8, 24, 40, 0.85), rgba(13,76,96,0.95), rgba(0,188,212,0.95))",
+        backgroundColor: "#0f2a44",
         borderRadius: dashboardTheme.borderRadius.xl,
-        border: "1px solid rgba(0, 229, 255, 0.75)",
-        boxShadow: `
-  0 0 0 1px rgba(0,229,255,0.9),
-  0 0 25px rgba(0,229,255,0.6),
-  0 12px 40px rgba(0,0,0,0.6)
-`,
+        color: "#ffffff",
+        boxShadow: "none",
         backdropFilter: dashboardTheme.blur.glass,
         zIndex: (theme) => theme.zIndex.drawer + 1,
         margin: "12px",
@@ -111,7 +105,7 @@ const Topbar = ({ onMenuClick }) => {
             mr: 1,
           }}
         >
-          Dashboard
+          Invoice
         </Typography>
 
         <Box sx={{ flexGrow: 1 }} />
@@ -126,21 +120,9 @@ const Topbar = ({ onMenuClick }) => {
             px: 2,
             py: 0.8,
             borderRadius: dashboardTheme.borderRadius.lg,
-            background: "rgba(6, 18, 32, 0.9)",
-            backdropFilter: dashboardTheme.blur.glass,
-            border: "1px solid rgba(0,229,255,0.6)",
-            boxShadow: `
-      inset 0 0 15px rgba(0,229,255,0.15),
-      0 0 20px rgba(0,229,255,0.4)
-    `,
+            backgroundColor: "#446b9d",
             cursor: "pointer",
             transition: "0.3s",
-            "&:hover": {
-              boxShadow: `
-        inset 0 0 18px rgba(0,229,255,0.25),
-        0 0 30px rgba(0,229,255,0.8)
-      `,
-            },
           }}
         >
           <Avatar
@@ -170,14 +152,8 @@ const Topbar = ({ onMenuClick }) => {
             sx: {
               mt: 1.5,
               minWidth: 180,
-              background: "rgba(6, 18, 32, 0.95)",
-              backdropFilter: dashboardTheme.blur.glass,
+              backgroundColor: "#0f2a44",
               borderRadius: dashboardTheme.borderRadius.lg,
-              border: "1px solid rgba(0,229,255,0.5)",
-              boxShadow: `
-        0 0 0 1px rgba(0,229,255,0.5),
-        0 0 30px rgba(0,229,255,0.6)
-      `,
             },
           }}
         >

@@ -2,13 +2,12 @@
 
 const dashboardTheme = {
   colors: {
-    background: "radial-gradient(circle at top, #0b1d33, #050b18)",
+    background: "#f2f4f7",
+    glassBg: "#ffffff",
+    glassBorder: "#e0e0e0",
 
-    glassBg: "rgba(255, 255, 255, 0.06)",
-    glassBorder: "rgba(0, 229, 255, 0.35)",
-
-    primary: "#00e5ff",
-    secondary: "#1de9b6",
+    primary: "#0f2a44",
+    secondary: "#64748b",
 
     sidebarGradient: "linear-gradient(180deg, #071a2c, #0b2f45)",
 
@@ -31,7 +30,7 @@ const dashboardTheme = {
   glow: {
     header: "0 0 0 1px rgba(0,229,255,0.35), 0 10px 40px rgba(0,229,255,0.35)",
 
-    card: "0 0 0 1px rgba(255,255,255,0.15), 0 12px 35px rgba(0,229,255,0.25)",
+    card: "none",
 
     active: "0 0 0 1px rgba(0,229,255,0.6), 0 0 35px rgba(0,229,255,0.65)",
   },

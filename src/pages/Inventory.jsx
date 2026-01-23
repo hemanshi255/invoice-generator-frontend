@@ -100,13 +100,9 @@ const Inventory = () => {
 
   useEffect(() => {
     axios
-      .get("https://generateapi.techsnack.online/api/products", {
-        headers: {
-          Authorization: "0xboU7GLQsRBYLkq",
-        },
-      })
+      .get("http://localhost:3000/product")
       .then((res) => {
-        setProducts(res.data.Data);
+        setProducts(res.data?.Data || []);
       })
       .catch((error) => {
         setSnackbar({
@@ -121,11 +117,7 @@ const Inventory = () => {
 
   const fetchInventory = () => {
     axios
-      .get("https://generateapi.techsnack.online/api/inventories", {
-        headers: {
-          Authorization: "0xboU7GLQsRBYLkq",
-        },
-      })
+      .get("http://localhost:3000/inventory")
       .then((res) => {
         setInventory(res.data.Data);
       })
@@ -156,15 +148,7 @@ const Inventory = () => {
 
     if (editIndex != null) {
       axios
-        .patch(
-          "https://generateapi.techsnack.online/api/inventories/" + editIndex,
-          values,
-          {
-            headers: {
-              Authorization: "0xboU7GLQsRBYLkq",
-            },
-          }
-        )
+        .patch("http://localhost:3000/inventory/editData/" + editIndex, values)
         .then(() => {
           setSnackbar({
             open: true,
@@ -191,11 +175,7 @@ const Inventory = () => {
         });
     } else {
       axios
-        .post("https://generateapi.techsnack.online/api/inventories", values, {
-          headers: {
-            Authorization: "0xboU7GLQsRBYLkq",
-          },
-        })
+        .post("http://localhost:3000/inventory/createData", values)
         .then(() => {
           setSnackbar({
             open: true,
@@ -219,11 +199,7 @@ const Inventory = () => {
 
   const deleteData = (index) => {
     axios
-      .delete("https://generateapi.techsnack.online/api/inventories/" + index, {
-        headers: {
-          Authorization: "0xboU7GLQsRBYLkq",
-        },
-      })
+      .delete("http://localhost:3000/inventory/deleteData/" + index)
       .then(() => {
         setSnackbar({
           open: true,
@@ -310,9 +286,9 @@ const Inventory = () => {
               onSubmit={handleData}
             >
               {({ values, setFieldValue }) => {
-                const selectedProduct = products.find(
-                  (p) => p._id === values.product
-                );
+                const selectedProduct = Array.isArray(products)
+                  ? products.find((p) => p._id === values.product)
+                  : null;
 
                 return (
                   <Form>

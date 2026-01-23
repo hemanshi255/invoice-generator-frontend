@@ -19,30 +19,67 @@ import { AppContext } from "../context/AppContext";
 
 const fieldSx = {
   "& .MuiInputBase-input": {
-    color: "#d1d0d0ff",
-    WebkitTextFillColor: "#d1d0d0ff",
+    color: "#1e293b",
+    backgroundColor: "#ffffff",
+    textTransform: "capitalize",
+    fontSize: "14px",
   },
+
   "& .MuiOutlinedInput-root": {
-    borderRadius: "12px",
+    borderRadius: "6px",
+    backgroundColor: "#ffffff",
+
     "& fieldset": {
-      borderColor: "#1de9b6",
+      borderColor: "#cbd5e1",
     },
+
     "&:hover fieldset": {
-      borderColor: "#1de9b6",
+      borderColor: "#64748b",
     },
+
     "&.Mui-focused fieldset": {
-      borderColor: "#00e5ff",
+      borderColor: "#1e3a8a",
+      borderWidth: "1.5px",
     },
   },
-  "& select": {
-    backgroundColor: "transparent",
-    color: "#a8a7a7ff",
-  },
+
   "& .MuiInputLabel-root": {
-    color: "#00e5ff",
+    color: "#475569",
+    fontSize: "13px",
   },
+
   "& .MuiInputLabel-root.Mui-focused": {
-    color: "#1de9b6",
+    color: "#1e3a8a",
+  },
+
+  "& select": {
+    backgroundColor: "#ffffff",
+    color: "#1e293b",
+  },
+
+  "& .MuiMenuItem-root": {
+    fontSize: "14px",
+    color: "#1e293b",
+  },
+
+  "& .MuiMenuItem-root.Mui-selected": {
+    backgroundColor: "#e0e7ff",
+  },
+
+  "& .MuiMenuItem-root:hover": {
+    backgroundColor: "#f1f5f9",
+  },
+
+  "& .MuiOutlinedInput-root.Mui-disabled fieldset": {
+    borderColor: "#e2e8f0",
+  },
+
+  "& .MuiInputLabel-root.Mui-disabled": {
+    color: "#94a3b8",
+  },
+
+  "& .MuiInputBase-input.Mui-disabled": {
+    WebkitTextFillColor: "#94a3b8",
   },
 };
 
@@ -57,33 +94,17 @@ const Login = () => {
   const { setIsLoggedIn } = useContext(AppContext);
 
   const handleLogin = async (values) => {
-    if (values.email !== "admin@gmail.com" || values.password !== "admin123") {
-      setSnackbar({
-        open: true,
-        message: "Only admin can login",
-        severity: "error",
-      });
-      return;
-    }
-
     try {
-      await axios.post(
-        "https://generateapi.techsnack.online/auth/login",
-        values,
-        { headers: { Authorization: "0xboU7GLQsRBYLkq" } }
-      );
+      const res = await axios.post("http://localhost:3000/auth/login", values);
 
+      localStorage.setItem("user", JSON.stringify(res.data.user));
       setIsLoggedIn(true);
-      setSnackbar({
-        open: true,
-        message: "Login Success",
-        severity: "success",
-      });
+
       history.push("/dashboard");
     } catch (err) {
       setSnackbar({
         open: true,
-        message: "Login Failed",
+        message: err.response?.data?.message || "Login Failed",
         severity: "error",
       });
     }
@@ -91,11 +112,7 @@ const Login = () => {
 
   const handleSignup = async (values, { resetForm }) => {
     try {
-      await axios.post(
-        "https://generateapi.techsnack.online/auth/signUp",
-        values,
-        { headers: { Authorization: "0xboU7GLQsRBYLkq" } }
-      );
+      await axios.post("http://localhost:3000/auth/signup", values);
 
       setSnackbar({
         open: true,
@@ -117,8 +134,7 @@ const Login = () => {
       <Box
         sx={{
           py: 10,
-          background:
-            "radial-gradient(circle at top, rgba(0,229,255,0.08), transparent 40%), #0b1220",
+          backgroundColor: "#dddddd",
           minHeight: "82vh",
           display: "flex",
           alignItems: "center",

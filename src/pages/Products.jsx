@@ -103,18 +103,14 @@ const Products = () => {
 
   const fetchProducts = () => {
     axios
-      .get("https://generateapi.techsnack.online/api/products", {
-        headers: {
-          Authorization: "0xboU7GLQsRBYLkq",
-        },
-      })
+      .get("http://localhost:3000/product")
       .then((res) => {
-        setProducts(res.data.Data || []);
+        setProducts(res.data.data || []);
       })
       .catch((err) => {
         setSnackbar({
           open: true,
-          message: err.response?.data,
+          message: err.message,
           severity: "error",
         });
       });
@@ -137,15 +133,7 @@ const Products = () => {
     }
     if (editIndex !== null) {
       axios
-        .patch(
-          "https://generateapi.techsnack.online/api/products/" + editIndex,
-          values,
-          {
-            headers: {
-              Authorization: "0xboU7GLQsRBYLkq",
-            },
-          }
-        )
+        .patch("http://localhost:3000/product/editData/" + editIndex, values)
         .then(() => {
           setSnackbar({
             open: true,
@@ -175,11 +163,7 @@ const Products = () => {
         });
     } else {
       axios
-        .post("https://generateapi.techsnack.online/api/products", values, {
-          headers: {
-            Authorization: "0xboU7GLQsRBYLkq",
-          },
-        })
+        .post("http://localhost:3000/product/createData", values)
         .then(() => {
           setSnackbar({
             open: true,
@@ -189,10 +173,10 @@ const Products = () => {
           fetchProducts();
           resetForm();
         })
-        .catch((error) => {
+        .catch(() => {
           setSnackbar({
             open: true,
-            message: error,
+            message: "Data Not Added",
             severity: "error",
           });
         });
@@ -203,11 +187,7 @@ const Products = () => {
 
   const deleteData = (index) => {
     axios
-      .delete("https://generateapi.techsnack.online/api/products/" + index, {
-        headers: {
-          Authorization: "0xboU7GLQsRBYLkq",
-        },
-      })
+      .delete("http://localhost:3000/product/deleteData/" + index)
       .then(() => {
         setSnackbar({
           open: true,
