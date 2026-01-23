@@ -153,7 +153,7 @@ const Inventory = () => {
     axios
       .get("http://localhost:3000/product")
       .then((res) => {
-        setProducts(res.data?.Data || []);
+        setProducts(res.data.data);
       })
       .catch((error) => {
         setSnackbar({

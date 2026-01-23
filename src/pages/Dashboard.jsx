@@ -8,6 +8,7 @@ import DashboardCards from "../components/dashboard/DashboardCards";
 import Products from "./Products";
 import Inventory from "./Inventory";
 import dashboardTheme from "../styles/DashboardTheme";
+import Customers from "./Customers";
 
 const TOPBAR_HEIGHT = 72;
 
@@ -49,6 +50,7 @@ const Dashboard = () => {
           {activePage === "dashboard" && <DashboardCards />}
           {activePage === "products" && <Products />}
           {activePage === "inventory" && <Inventory />}
+          {activePage === "customers" && <Customers />}
         </Box>
       </Box>
     </Box>

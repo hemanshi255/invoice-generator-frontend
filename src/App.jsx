@@ -12,6 +12,7 @@ import Login from "./pages/Login";
 import Dashboard from "./pages/Dashboard";
 import Products from "./pages/Products";
 import Inventory from "./pages/Inventory";
+import Customers from "./pages/Customers";
 
 function AppRoutes() {
   const { isLoggedIn } = useContext(AppContext);
@@ -32,6 +33,10 @@ function AppRoutes() {
 
       <Route path="/inventory">
         {isLoggedIn ? <Inventory /> : <Redirect to="/login" />}
+      </Route>
+
+      <Route path="/customers">
+        {isLoggedIn ? <Customers /> : <Redirect to="/login" />}
       </Route>
 
       <Route exact path="/">
