@@ -117,8 +117,7 @@ const actionBtnSx = {
   boxShadow: "none",
 };
 
-const API = "https://generateapi.techsnack.online/api/profile";
-const AUTH = { Authorization: "0xboU7GLQsRBYLkq" };
+const API = "http://localhost:3000/company";
 
 const Company = () => {
   const history = useHistory();
@@ -136,13 +135,11 @@ const Company = () => {
 
   useEffect(() => {
     axios
-      .get("https://generateapi.techsnack.online/api/profile", {
-        headers: {
-          Authorization: "0xboU7GLQsRBYLkq",
-        },
-      })
+      .get("http://localhost:3000/company")
       .then((res) => {
-        setProfile(res.data.Data[0]);
+        if (res.data.data) {
+          setProfile(res.data.data);
+        }
       })
       .catch(() => {});
   }, []);
@@ -155,7 +152,7 @@ const Company = () => {
     const { _id, ...payload } = profile;
 
     axios
-      .patch(`${API}/${_id}`, payload, { headers: AUTH })
+      .post(`${API}/save`, payload)
       .then(() => {
         setSuccess(true);
         setTimeout(() => setSuccess(false), 2500);

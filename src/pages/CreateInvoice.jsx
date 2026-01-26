@@ -149,29 +149,20 @@ const CreateInvoice = () => {
 
   useEffect(() => {
     axios
-      .get("https://generateapi.techsnack.online/api/customers", {
-        headers: { Authorization: "0xboU7GLQsRBYLkq" },
-      })
-
-      .then((res) => setCustomers(res.data.Data));
+      .get("http://localhost:3000/customer")
+      .then((res) => setCustomers(res.data.data));
 
     axios
-      .get("https://generateapi.techsnack.online/api/products", {
-        headers: { Authorization: "0xboU7GLQsRBYLkq" },
-      })
-      .then((res) => setProducts(res.data.Data));
+      .get("http://localhost:3000/product")
+      .then((res) => setProducts(res.data.data));
 
     axios
-      .get("https://generateapi.techsnack.online/api/inventories", {
-        headers: { Authorization: "0xboU7GLQsRBYLkq" },
-      })
-      .then((res) => setInventories(res.data.Data));
+      .get("http://localhost:3000/inventory")
+      .then((res) => setInventories(res.data.Data || res.data.data));
 
     axios
-      .get("https://generateapi.techsnack.online/api/invoiced", {
-        headers: { Authorization: "0xboU7GLQsRBYLkq" },
-      })
-      .then((res) => setInvoices(res.data.Data));
+      .get("http://localhost:3000/invoice")
+      .then((res) => setInvoices(res.data.data));
   }, []);
 
   const selectedProduct =
@@ -199,14 +190,11 @@ const CreateInvoice = () => {
     let sold = 0;
 
     invoices.forEach((inv) => {
-      try {
-        const invItems = JSON.parse(inv.items || "[]");
-        invItems.forEach((item) => {
-          if (item.product === selectedProduct?.name && item.batch === batch) {
-            sold += Number(item.quantity);
-          }
-        });
-      } catch {}
+      inv.items?.forEach((item) => {
+        if (item.product?._id === product && item.batch === batch) {
+          sold += Number(item.quantity);
+        }
+      });
     });
 
     return sold;
@@ -293,50 +281,24 @@ const CreateInvoice = () => {
       invoiceNumber,
       customer,
       date,
-      items: JSON.stringify(items),
+      items: items.map((item) => ({
+        product: item.productId,
+        batch: item.batch,
+        quantity: item.quantity,
+        price: item.price,
+        tax: item.tax,
+        total: item.total,
+      })),
       subTotal,
       gstAmount,
       grandTotal,
     };
 
-    await axios.post(
-      "https://generateapi.techsnack.online/api/invoiced",
-      payload,
-      {
-        headers: {
-          Authorization: "0xboU7GLQsRBYLkq",
-        },
-      },
-    );
-
-    for (const item of items) {
-      const inv = inventories.find(
-        (i) => i.product?._id === item.productId && i.batch === item.batch,
-      );
-
-      if (inv) {
-        try {
-          await axios.patch(
-            `https://generateapi.techsnack.online/api/inventories/${inv._id}`,
-            { quantity: inv.quantity - item.quantity },
-            { headers: { Authorization: "0xboU7GLQsRBYLkq" } },
-          );
-        } catch (error) {
-          console.error("Inventory update error for", inv._id, error.message);
-        }
-      } else {
-        console.warn(
-          "No inventory found for product:",
-          item.product,
-          "batch:",
-          item.batch,
-        );
-      }
-    }
+    await axios.post("http://localhost:3000/invoice/createData", payload);
 
     setSnackbar({
       open: true,
-      message: "Invoice Saved Successfully",
+      message: "Invoice saved successfully",
       severity: "success",
     });
 
@@ -478,11 +440,7 @@ const CreateInvoice = () => {
             <TableBody>
               {items.map((item, i) => (
                 <TableRow key={i} sx={tableRowSx}>
-                  <TableCell
-                    sx={{ color: "#fff", textTransform: "capitalize" }}
-                  >
-                    {item.product}
-                  </TableCell>
+                  <TableCell sx={tableBodyCellSx}>{item.product}</TableCell>
                   <TableCell sx={tableBodyCellSx}>{item.batch}</TableCell>
                   <TableCell sx={tableBodyCellSx}>{item.quantity}</TableCell>
                   <TableCell sx={tableBodyCellSx}>{item.price}</TableCell>

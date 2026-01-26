@@ -23,8 +23,6 @@ import { GoDotFill } from "react-icons/go";
 import html2canvas from "html2canvas";
 import jsPDF from "jspdf";
 
-const API = "https://generateapi.techsnack.online/api";
-
 const tableHeadCellSx = {
   fontWeight: 600,
   fontSize: "13px",
@@ -88,46 +86,40 @@ const InvoiceDetail = () => {
   // --profile-fetch---
 
   useEffect(() => {
+    console.log("Invoice ID:", id);
+
     axios
-      .get("https://generateapi.techsnack.online/api/profile", {
-        headers: {
-          Authorization: "0xboU7GLQsRBYLkq",
-        },
-      })
+      .get(`http://localhost:3000/invoice/${id}`)
       .then((res) => {
-        setProfile(res.data.Data[0]);
+        console.log("Invoice response:", res.data);
+        setInvoice(res.data.data || res.data);
+      })
+      .catch((err) => console.error(err));
+  }, [id]);
+
+  useEffect(() => {
+    axios
+      .get("http://localhost:3000/company")
+      .then((res) => {
+        setProfile(res.data.data || {});
       })
       .catch(() => {});
   }, []);
 
   useEffect(() => {
-    // ---invoiced-fetch---
-
-    axios
-      .get(`${API}/invoiced`, {
-        headers: { Authorization: "0xboU7GLQsRBYLkq" },
-      })
-      .then((res) => {
-        const data = res.data.Data || [];
-        const foundInvoice = data.find((inv) => inv._id === id);
-        setInvoice(foundInvoice);
-      });
-
     //  ---customers-fetch---
 
     axios
-      .get(`${API}/customers`, {
-        headers: { Authorization: "0xboU7GLQsRBYLkq" },
-      })
-      .then((res) => setCustomers(res.data.Data || []));
+      .get("http://localhost:3000/customer")
+      .then((res) => setCustomers(res.data.data || []))
+      .catch(() => {});
 
     // ---products-fetch---
 
     axios
-      .get(`${API}/products`, {
-        headers: { Authorization: "0xboU7GLQsRBYLkq" },
-      })
-      .then((res) => setProducts(res.data.Data || []));
+      .get("http://localhost:3000/product")
+      .then((res) => setProducts(res.data.data || []))
+      .catch(() => {});
   }, [id]);
 
   if (!invoice) {
@@ -138,10 +130,7 @@ const InvoiceDetail = () => {
     );
   }
 
-  const items =
-    typeof invoice.items === "string"
-      ? JSON.parse(invoice.items)
-      : invoice.items;
+  const items = invoice.items || [];
 
   // ---find-customer---
 
@@ -154,7 +143,7 @@ const InvoiceDetail = () => {
 
   // ---find-product---
 
-  const getProduct = (name) => products.find((p) => p.name === name);
+  const getProduct = (product) => product;
 
   // ---total---
 
@@ -342,7 +331,7 @@ const InvoiceDetail = () => {
                   {items.map((item, i) => (
                     <TableRow key={i} sx={tableRowSx}>
                       <TableCell sx={{ color: "#888888" }}>
-                        {item.product}
+                        {item.product?.name || "N/A"}
                       </TableCell>
                       <TableCell sx={{ color: "#888888" }}>
                         {item.batch}
@@ -393,7 +382,7 @@ const InvoiceDetail = () => {
             </Typography>
 
             {items.map((item, i) => {
-              const product = getProduct(item.product);
+              const product = item.product;
               return (
                 <Box sx={{ display: "flex", gap: "2px", alignItems: "center" }}>
                   <GoDotFill style={{ color: "#888888" }} />

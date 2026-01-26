@@ -13,6 +13,10 @@ import Dashboard from "./pages/Dashboard";
 import Products from "./pages/Products";
 import Inventory from "./pages/Inventory";
 import Customers from "./pages/Customers";
+import CreateInvoice from "./pages/CreateInvoice";
+import Invoices from "./pages/Invoices";
+import Company from "./pages/Company";
+import InvoiceDetail from "./pages/InvoiceDetail";
 
 function AppRoutes() {
   const { isLoggedIn } = useContext(AppContext);
@@ -37,6 +41,22 @@ function AppRoutes() {
 
       <Route path="/customers">
         {isLoggedIn ? <Customers /> : <Redirect to="/login" />}
+      </Route>
+
+      <Route path="/create-invoice">
+        {isLoggedIn ? <CreateInvoice /> : <Redirect to="/login" />}
+      </Route>
+
+      <Route exact path="/invoices">
+        {isLoggedIn ? <Invoices /> : <Redirect to="/login" />}
+      </Route>
+
+      <Route path="/account">
+        {isLoggedIn ? <Company /> : <Redirect to="/login" />}
+      </Route>
+
+      <Route path="/invoices/:id">
+        {isLoggedIn ? <InvoiceDetail /> : <Redirect to="/login" />}
       </Route>
 
       <Route exact path="/">

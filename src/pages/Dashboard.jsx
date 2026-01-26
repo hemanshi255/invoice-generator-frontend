@@ -9,6 +9,8 @@ import Products from "./Products";
 import Inventory from "./Inventory";
 import dashboardTheme from "../styles/DashboardTheme";
 import Customers from "./Customers";
+import CreateInvoice from "./CreateInvoice";
+import Invoices from "./Invoices";
 
 const TOPBAR_HEIGHT = 72;
 
@@ -51,6 +53,8 @@ const Dashboard = () => {
           {activePage === "products" && <Products />}
           {activePage === "inventory" && <Inventory />}
           {activePage === "customers" && <Customers />}
+          {activePage === "create-invoice" && <CreateInvoice />}
+          {activePage === "invoices" && <Invoices />}
         </Box>
       </Box>
     </Box>

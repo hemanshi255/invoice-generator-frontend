@@ -44,11 +44,9 @@ const Invoices = () => {
 
   useEffect(() => {
     axios
-      .get("https://generateapi.techsnack.online/api/invoiced", {
-        headers: { Authorization: "0xboU7GLQsRBYLkq" },
-      })
+      .get("http://localhost:3000/invoice")
       .then((res) => {
-        setInvoices(res.data.Data || []);
+        setInvoices(res.data.data || []);
       })
       .catch((err) => console.error(err));
   }, []);
@@ -109,13 +107,11 @@ const Invoices = () => {
                     {inv.invoiceNumber}
                   </TableCell>
                   <TableCell sx={tableBodyCellSx}>
-                    {inv.customer?.name || inv.customer?._id || "N/A"}
+                    {inv.customer?.name || "N/A"}
                   </TableCell>
                   <TableCell sx={tableBodyCellSx}>{inv.date}</TableCell>
                   <TableCell sx={tableBodyCellSx}>
-                    {Array.isArray(inv.items)
-                      ? inv.items.length
-                      : JSON.parse(inv.items || "[]").length}
+                    {Array.isArray(inv.items) ? inv.items.length : 0}
                   </TableCell>
                   <TableCell sx={{ color: "#000", fontWeight: 600 }}>
                     ₹{inv.grandTotal}
