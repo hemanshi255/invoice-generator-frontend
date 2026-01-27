@@ -44,6 +44,40 @@ const DashboardCards = () => {
     invoices: 0,
   });
 
+  useEffect(() => {
+    // Products count
+    axios.get("http://localhost:3000/product").then((res) => {
+      setCounts((prev) => ({
+        ...prev,
+        products: res.data.data?.length || 0,
+      }));
+    });
+
+    // Inventory count
+    axios.get("http://localhost:3000/inventory").then((res) => {
+      setCounts((prev) => ({
+        ...prev,
+        inventory: res.data.data?.length || 0,
+      }));
+    });
+
+    // Customers count
+    axios.get("http://localhost:3000/customer").then((res) => {
+      setCounts((prev) => ({
+        ...prev,
+        customers: res.data.data?.length || 0,
+      }));
+    });
+
+    // Invoices count
+    axios.get("http://localhost:3000/invoice").then((res) => {
+      setCounts((prev) => ({
+        ...prev,
+        invoices: res.data.data?.length || 0,
+      }));
+    });
+  }, []);
+
   return (
     <>
       <Grid container spacing={3}>
@@ -87,7 +121,7 @@ const DashboardCards = () => {
                   textShadow: "0 0 10px rgba(0,229,255,0.35)",
                 }}
               >
-                1
+                {counts[card.valueKey]}
               </Typography>
 
               <Typography

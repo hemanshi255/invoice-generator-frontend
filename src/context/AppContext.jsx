@@ -9,8 +9,14 @@ export const AppProvider = ({ children }) => {
     localStorage.getItem("isAdmin") === "true",
   );
 
+  const logout = () => {
+    localStorage.removeItem("user");
+    localStorage.removeItem("isAdmin");
+    setIsLoggedIn(false);
+  };
+
   return (
-    <AppContext.Provider value={{ isLoggedIn, setIsLoggedIn }}>
+    <AppContext.Provider value={{ isLoggedIn, setIsLoggedIn, logout }}>
       {children}
     </AppContext.Provider>
   );

@@ -22,6 +22,7 @@ import axios from "axios";
 import { TableContainer } from "@mui/material";
 import { MdDelete } from "react-icons/md";
 import { MdEdit } from "react-icons/md";
+import { Dialog, DialogTitle, DialogContent } from "@mui/material";
 
 const fieldSx = {
   "& .MuiInputBase-input": {
@@ -127,6 +128,8 @@ const actionBtnSx = {
 
 const Customers = () => {
   const [customers, setCustomers] = useState([]);
+  const [search, setSearch] = useState("");
+  const [openModal, setOpenModal] = useState(false);
 
   const [snackbar, setSnackbar] = useState({
     open: false,
@@ -262,6 +265,7 @@ const Customers = () => {
       });
 
       setEditIndex(index);
+      setOpenModal(true);
     }
   };
   return (
@@ -273,98 +277,120 @@ const Customers = () => {
         }}
       >
         <Container maxWidth="md">
-          <Typography
-            variant="h5"
-            gutterBottom
-            sx={{
-              color: "#000",
-              mb: 2,
-            }}
-          >
-            Customers
-          </Typography>
-
           {/* ---customer-form--- */}
-
-          <Paper
-            sx={{
-              p: 3,
-              mb: 4,
-              borderRadius: "18px",
-            }}
+          <Dialog
+            open={openModal}
+            onClose={() => setOpenModal(false)}
+            fullWidth
+            maxWidth="md"
           >
-            <Typography
-              variant="h6"
-              sx={{
-                fontFamily: "monospace",
-                fontStyle: "italic",
-                color: "#000",
-                mb: 2,
-              }}
-            >
-              Add Customers
-            </Typography>
+            <DialogTitle sx={{ fontWeight: 600 }}>Add Product</DialogTitle>
 
-            <Formik
-              enableReinitialize
-              initialValues={ini}
-              onSubmit={handleData}
-            >
-              {({ values }) => (
-                <Form>
-                  <Stack spacing={2}>
-                    <Field
-                      name="name"
-                      label="Name"
-                      as={TextField}
-                      fullWidth
-                      sx={fieldSx}
-                    />
+            <DialogContent>
+              <Formik
+                enableReinitialize
+                initialValues={ini}
+                onSubmit={(values, actions) => {
+                  handleData(values, actions);
+                  setOpenModal(false);
+                }}
+              >
+                {({ values }) => (
+                  <Form>
+                    <Stack spacing={2}>
+                      <Field
+                        name="name"
+                        label="Name"
+                        as={TextField}
+                        fullWidth
+                        sx={fieldSx}
+                      />
 
-                    <Field
-                      name="organization"
-                      label="Organization"
-                      as={TextField}
-                      fullWidth
-                      sx={fieldSx}
-                    />
+                      <Field
+                        name="organization"
+                        label="Organization"
+                        as={TextField}
+                        fullWidth
+                        sx={fieldSx}
+                      />
 
-                    <Field
-                      name="phone"
-                      label="Phone"
-                      as={TextField}
-                      fullWidth
-                      sx={fieldSx}
-                    />
+                      <Field
+                        name="phone"
+                        label="Phone"
+                        as={TextField}
+                        fullWidth
+                        sx={fieldSx}
+                      />
 
-                    <Field
-                      name="gst"
-                      label="GST Number"
-                      as={TextField}
-                      fullWidth
-                      sx={fieldSx}
-                    />
+                      <Field
+                        name="gst"
+                        label="GST Number"
+                        as={TextField}
+                        fullWidth
+                        sx={fieldSx}
+                      />
 
-                    <Button
-                      variant="contained"
-                      type="submit"
-                      sx={{
-                        mt: 2,
-                        fontWeight: 600,
-                        color: "#fff",
-                        backgroundColor: "#0f2a44",
-                      }}
-                    >
-                      Add Customer
-                    </Button>
-                  </Stack>
-                </Form>
-              )}
-            </Formik>
-          </Paper>
+                      <Button
+                        variant="contained"
+                        type="submit"
+                        sx={{
+                          mt: 2,
+                          fontWeight: 600,
+                          color: "#fff",
+                          backgroundColor: "#0f2a44",
+                        }}
+                      >
+                        Add Customer
+                      </Button>
+                    </Stack>
+                  </Form>
+                )}
+              </Formik>
+            </DialogContent>
+          </Dialog>
+
           <Typography variant="h6" gutterBottom sx={{ color: "#000", mb: 2 }}>
             Customer List
           </Typography>
+
+          <Stack
+            direction="row"
+            justifyContent="space-between"
+            alignItems="center"
+            mb={2}
+          >
+            <TextField
+              placeholder="Search by product name"
+              size="small"
+              value={search}
+              onChange={(e) => setSearch(e.target.value)}
+              sx={{
+                width: "250px",
+                backgroundColor: "#fff",
+                borderRadius: "6px",
+              }}
+            />
+
+            <Button
+              variant="contained"
+              sx={{
+                backgroundColor: "#0f2a44",
+                fontWeight: 600,
+              }}
+              onClick={() => {
+                setIni({
+                  name: "",
+                  organization: "",
+                  phone: "",
+                  gst: "",
+                });
+                setEditIndex(null);
+                setOpenModal(true);
+              }}
+            >
+              + Add Customer
+            </Button>
+          </Stack>
 
           {/* ---customer-list-table--- */}
 
@@ -387,46 +413,50 @@ const Customers = () => {
               </TableHead>
               <TableBody>
                 {Array.isArray(customers) &&
-                  customers.map((c, index) => (
-                    <TableRow key={index} sx={tableRowSx}>
-                      <TableCell sx={tableBodyCellSx}>{c.name}</TableCell>
-                      <TableCell sx={tableBodyCellSx}>
-                        {c.organization}
-                      </TableCell>
-                      <TableCell sx={tableBodyCellSx}>{c.phone}</TableCell>
-                      <TableCell sx={tableBodyCellSx}>{c.gst}</TableCell>
-                      <TableCell>
-                        <Button
-                          variant="outlined"
-                          color="primary"
-                          size="small"
-                          onClick={() => editData(c._id)}
-                          sx={{
-                            ...actionBtnSx,
-                            borderColor: "#1e3a8a",
-                            color: "#1e3a8a",
-                          }}
-                        >
-                          <MdEdit />
-                        </Button>
-                      </TableCell>
-                      <TableCell>
-                        <Button
-                          variant="outlined"
-                          color="error"
-                          size="small"
-                          onClick={() => deleteData(c._id)}
-                          sx={{
-                            ...actionBtnSx,
-                            borderColor: "#dc2626",
-                            color: "#dc2626",
-                          }}
-                        >
-                          <MdDelete />
-                        </Button>
-                      </TableCell>
-                    </TableRow>
-                  ))}
+                  customers
+                    .filter((p) =>
+                      p.name.toLowerCase().includes(search.toLowerCase()),
+                    )
+                    .map((c, index) => (
+                      <TableRow key={index} sx={tableRowSx}>
+                        <TableCell sx={tableBodyCellSx}>{c.name}</TableCell>
+                        <TableCell sx={tableBodyCellSx}>
+                          {c.organization}
+                        </TableCell>
+                        <TableCell sx={tableBodyCellSx}>{c.phone}</TableCell>
+                        <TableCell sx={tableBodyCellSx}>{c.gst}</TableCell>
+                        <TableCell>
+                          <Button
+                            variant="outlined"
+                            color="primary"
+                            size="small"
+                            onClick={() => editData(c._id)}
+                            sx={{
+                              ...actionBtnSx,
+                              borderColor: "#1e3a8a",
+                              color: "#1e3a8a",
+                            }}
+                          >
+                            <MdEdit />
+                          </Button>
+                        </TableCell>
+                        <TableCell>
+                          <Button
+                            variant="outlined"
+                            color="error"
+                            size="small"
+                            onClick={() => deleteData(c._id)}
+                            sx={{
+                              ...actionBtnSx,
+                              borderColor: "#dc2626",
+                              color: "#dc2626",
+                            }}
+                          >
+                            <MdDelete />
+                          </Button>
+                        </TableCell>
+                      </TableRow>
+                    ))}
               </TableBody>
             </Table>
           </TableContainer>

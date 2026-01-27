@@ -24,6 +24,7 @@ import axios from "axios";
 import { TableContainer } from "@mui/material";
 import { MdDelete } from "react-icons/md";
 import { MdEdit } from "react-icons/md";
+import { Dialog, DialogTitle, DialogContent } from "@mui/material";
 
 const fieldSx = {
   "& .MuiInputBase-input": {
@@ -128,6 +129,8 @@ const actionBtnSx = {
 
 const Products = () => {
   const [products, setProducts] = useState([]);
+  const [search, setSearch] = useState("");
+  const [openModal, setOpenModal] = useState(false);
 
   const [snackbar, setSnackbar] = useState({
     open: false,
@@ -270,6 +273,7 @@ const Products = () => {
       });
 
       setEditIndex(index);
+      setOpenModal(true);
     }
   };
 
@@ -282,137 +286,156 @@ const Products = () => {
         }}
       >
         <Container maxWidth="md">
-          <Typography
-            variant="h5"
-            gutterBottom
-            sx={{
-              color: "#000",
-              mb: 2,
-            }}
+          <Dialog
+            open={openModal}
+            onClose={() => setOpenModal(false)}
+            fullWidth
+            maxWidth="md"
           >
-            Products
-          </Typography>
-          {/* ---product-form--- */}
+            <DialogTitle sx={{ fontWeight: 600 }}>Add Product</DialogTitle>
 
-          <Paper
-            sx={{
-              p: 3,
-              mb: 4,
-              borderRadius: "18px",
-            }}
-          >
-            <Typography
-              variant="h6"
-              sx={{
-                fontFamily: "monospace",
-                fontStyle: "italic",
-                color: "#000",
-                mb: 2,
-              }}
-            >
-              Add Product
-            </Typography>
+            <DialogContent>
+              <Formik
+                enableReinitialize
+                initialValues={ini}
+                onSubmit={(values, actions) => {
+                  handleData(values, actions);
+                  setOpenModal(false);
+                }}
+              >
+                {({ values }) => (
+                  <Form>
+                    <Stack spacing={2} mt={1}>
+                      <Field
+                        name="name"
+                        label="Product Name"
+                        as={TextField}
+                        fullWidth
+                        sx={fieldSx}
+                      />
 
-            <Formik
-              enableReinitialize
-              initialValues={ini}
-              onSubmit={handleData}
-            >
-              {({ values }) => (
-                <Form>
-                  <Stack spacing={2}>
-                    <Field
-                      name="name"
-                      label="Product Name"
-                      as={TextField}
-                      fullWidth
-                      sx={fieldSx}
-                    />
+                      <Field
+                        name="category"
+                        label="Category"
+                        as={TextField}
+                        select
+                        fullWidth
+                        sx={fieldSx}
+                      >
+                        <MenuItem value="">Select Category</MenuItem>
+                        <MenuItem value="chemical">Chemical</MenuItem>
+                        <MenuItem value="reagent">Reagent</MenuItem>
+                        <MenuItem value="equipment">Equipment</MenuItem>
+                      </Field>
 
-                    <Field
-                      name="category"
-                      label="Category"
-                      as={TextField}
-                      select
-                      fullWidth
-                      sx={fieldSx}
-                    >
-                      <MenuItem value="">Select Category</MenuItem>
-                      <MenuItem value="chemical">Chemical</MenuItem>
-                      <MenuItem value="reagent">Reagent</MenuItem>
-                      <MenuItem value="equipment">Equipment</MenuItem>
-                    </Field>
+                      <Field
+                        name="casNumber"
+                        label="CAS Number"
+                        as={TextField}
+                        fullWidth
+                        disabled={values.category === "equipment"}
+                        sx={fieldSx}
+                      />
 
-                    <Field
-                      name="casNumber"
-                      label="CAS Number"
-                      as={TextField}
-                      fullWidth
-                      disabled={values.category === "equipment"}
-                      sx={fieldSx}
-                    />
+                      <Field
+                        name="price"
+                        type="number"
+                        label="Price (₹)"
+                        as={TextField}
+                        fullWidth
+                        sx={fieldSx}
+                      />
+                      <Field
+                        name="tax"
+                        type="number"
+                        label="Tax (%)"
+                        as={TextField}
+                        fullWidth
+                        sx={fieldSx}
+                      />
 
-                    <Field
-                      name="price"
-                      type="number"
-                      label="Price (₹)"
-                      as={TextField}
-                      fullWidth
-                      sx={fieldSx}
-                    />
+                      <Field
+                        name="hazardLevel"
+                        label="Hazard Level"
+                        as={TextField}
+                        select
+                        fullWidth
+                        disabled={values.category === "equipment"}
+                        sx={fieldSx}
+                      >
+                        <MenuItem value="">Select Hazard Level</MenuItem>
+                        <MenuItem value="low">Low</MenuItem>
+                        <MenuItem value="medium">Medium</MenuItem>
+                        <MenuItem value="high">High</MenuItem>
+                      </Field>
 
-                    <Field
-                      name="tax"
-                      type="number"
-                      label="Tax (%)"
-                      as={TextField}
-                      fullWidth
-                      sx={fieldSx}
-                    />
+                      <Field
+                        name="safetyNotes"
+                        label="Safety Notes"
+                        as={TextField}
+                        fullWidth
+                        sx={fieldSx}
+                      />
 
-                    <Field
-                      name="hazardLevel"
-                      label="Hazard Level"
-                      as={TextField}
-                      select
-                      fullWidth
-                      disabled={values.category === "equipment"}
-                      sx={fieldSx}
-                    >
-                      <MenuItem value="">Select Hazard Level</MenuItem>
-                      <MenuItem value="low">Low</MenuItem>
-                      <MenuItem value="medium">Medium</MenuItem>
-                      <MenuItem value="high">High</MenuItem>
-                    </Field>
+                      <Button
+                        type="submit"
+                        variant="contained"
+                        sx={{ backgroundColor: "#0f2a44", fontWeight: 600 }}
+                      >
+                        Add Product
+                      </Button>
+                    </Stack>
+                  </Form>
+                )}
+              </Formik>
+            </DialogContent>
+          </Dialog>
 
-                    <Field
-                      name="safetyNotes"
-                      label="Safety Notes"
-                      as={TextField}
-                      fullWidth
-                      sx={fieldSx}
-                    />
-
-                    <Button
-                      variant="contained"
-                      type="submit"
-                      sx={{
-                        mt: 2,
-                        fontWeight: 600,
-                        color: "#fff",
-                        backgroundColor: "#0f2a44",
-                      }}
-                    >
-                      Add Product
-                    </Button>
-                  </Stack>
-                </Form>
-              )}
-            </Formik>
-          </Paper>
           <Typography variant="h6" gutterBottom sx={{ color: "#000", mb: 2 }}>
             Product List
           </Typography>
+
+          <Stack
+            direction="row"
+            justifyContent="space-between"
+            alignItems="center"
+            mb={2}
+          >
+            <TextField
+              placeholder="Search by product name"
+              size="small"
+              value={search}
+              onChange={(e) => setSearch(e.target.value)}
+              sx={{
+                width: "250px",
+                backgroundColor: "#fff",
+                borderRadius: "6px",
+              }}
+            />
+
+            <Button
+              variant="contained"
+              sx={{
+                backgroundColor: "#0f2a44",
+                fontWeight: 600,
+              }}
+              onClick={() => {
+                setIni({
+                  name: "",
+                  category: "",
+                  casNumber: "",
+                  price: "",
+                  tax: "",
+                  hazardLevel: "",
+                  safetyNotes: "",
+                });
+                setEditIndex(null);
+                setOpenModal(true);
+              }}
+            >
+              + Add Product
+            </Button>
+          </Stack>
 
           {/* ---product-list-table--- */}
 
@@ -435,47 +458,51 @@ const Products = () => {
                 </TableRow>
               </TableHead>
               <TableBody>
-                {products.map((p, index) => (
-                  <TableRow key={p._id} sx={tableRowSx}>
-                    <TableCell sx={tableBodyCellSx}>{p.name}</TableCell>
-                    <TableCell sx={tableBodyCellSx}>{p.category}</TableCell>
-                    <TableCell sx={tableBodyCellSx}>{p.price}</TableCell>
-                    <TableCell sx={tableBodyCellSx}>{p.tax}</TableCell>
-                    <TableCell sx={tableBodyCellSx}>
-                      {p.category === "equipment" ? "-" : p.hazardLevel}
-                    </TableCell>
-                    <TableCell>
-                      <Button
-                        variant="outlined"
-                        color="primary"
-                        size="large"
-                        onClick={() => editData(p._id)}
-                        sx={{
-                          ...actionBtnSx,
-                          borderColor: "#1e3a8a",
-                          color: "#1e3a8a",
-                        }}
-                      >
-                        <MdEdit />
-                      </Button>
-                    </TableCell>
-                    <TableCell>
-                      <Button
-                        variant="outlined"
-                        color="error"
-                        size="large"
-                        onClick={() => deleteData(p._id)}
-                        sx={{
-                          ...actionBtnSx,
-                          borderColor: "#dc2626",
-                          color: "#dc2626",
-                        }}
-                      >
-                        <MdDelete />
-                      </Button>
-                    </TableCell>
-                  </TableRow>
-                ))}
+                {products
+                  .filter((p) =>
+                    p.name.toLowerCase().includes(search.toLowerCase()),
+                  )
+                  .map((p) => (
+                    <TableRow key={p._id} sx={tableRowSx}>
+                      <TableCell sx={tableBodyCellSx}>{p.name}</TableCell>
+                      <TableCell sx={tableBodyCellSx}>{p.category}</TableCell>
+                      <TableCell sx={tableBodyCellSx}>{p.price}</TableCell>
+                      <TableCell sx={tableBodyCellSx}>{p.tax}</TableCell>
+                      <TableCell sx={tableBodyCellSx}>
+                        {p.category === "equipment" ? "-" : p.hazardLevel}
+                      </TableCell>
+                      <TableCell>
+                        <Button
+                          variant="outlined"
+                          color="primary"
+                          size="large"
+                          onClick={() => editData(p._id)}
+                          sx={{
+                            ...actionBtnSx,
+                            borderColor: "#1e3a8a",
+                            color: "#1e3a8a",
+                          }}
+                        >
+                          <MdEdit />
+                        </Button>
+                      </TableCell>
+                      <TableCell>
+                        <Button
+                          variant="outlined"
+                          color="error"
+                          size="large"
+                          onClick={() => deleteData(p._id)}
+                          sx={{
+                            ...actionBtnSx,
+                            borderColor: "#dc2626",
+                            color: "#dc2626",
+                          }}
+                        >
+                          <MdDelete />
+                        </Button>
+                      </TableCell>
+                    </TableRow>
+                  ))}
               </TableBody>
             </Table>
           </TableContainer>

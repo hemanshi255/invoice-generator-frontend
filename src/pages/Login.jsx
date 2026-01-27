@@ -98,8 +98,8 @@ const Login = () => {
       const res = await axios.post("http://localhost:3000/auth/login", values);
 
       localStorage.setItem("user", JSON.stringify(res.data.user));
+      localStorage.setItem("isAdmin", "true");
       setIsLoggedIn(true);
-
       history.push("/dashboard");
     } catch (err) {
       setSnackbar({

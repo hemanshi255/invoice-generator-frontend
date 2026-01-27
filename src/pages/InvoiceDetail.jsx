@@ -86,12 +86,9 @@ const InvoiceDetail = () => {
   // --profile-fetch---
 
   useEffect(() => {
-    console.log("Invoice ID:", id);
-
     axios
       .get(`http://localhost:3000/invoice/${id}`)
       .then((res) => {
-        console.log("Invoice response:", res.data);
         setInvoice(res.data.data || res.data);
       })
       .catch((err) => console.error(err));
@@ -388,8 +385,11 @@ const InvoiceDetail = () => {
                   <GoDotFill style={{ color: "#888888" }} />
 
                   <Typography key={i} sx={{ color: "#888888" }}>
-                    <strong style={{ color: "#000" }}>{item.product} :</strong>{" "}
-                    {product?.safetyNotes || "No special instructions"}
+                    <strong style={{ color: "#000" }}>
+                      {" "}
+                      {item.product?.name || "Product"} :
+                    </strong>{" "}
+                    {item.product?.safetyNotes || "No special instructions"}
                   </Typography>
                 </Box>
               );
