@@ -92,7 +92,7 @@ const tableContainerSx = {
   borderRadius: "8px",
   border: "1px solid #e2e8f0",
   boxShadow: "none",
-  overflow: "auto",
+  overflowX: "auto",
 };
 
 const tableHeadCellSx = {
@@ -313,7 +313,7 @@ const CreateInvoice = () => {
         backgroundColor: "#dddddd",
       }}
     >
-      <Container maxWidth="md">
+      <Container maxWidth={false}>
         <Typography variant="h5" sx={{ my: 3, color: "#000" }}>
           Create Invoice
         </Typography>
@@ -421,12 +421,7 @@ const CreateInvoice = () => {
 
         {/* ---ItemList-table--- */}
 
-        <TableContainer
-          component={Paper}
-          sx={{
-            tableContainerSx,
-          }}
-        >
+        <TableContainer component={Paper} sx={tableContainerSx}>
           <Table sx={{ background: "transparent", color: "#fff" }}>
             <TableHead>
               <TableRow>

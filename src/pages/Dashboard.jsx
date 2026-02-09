@@ -40,6 +40,7 @@ const Dashboard = () => {
         sx={{
           flexGrow: 1,
           pt: `${TOPBAR_HEIGHT}px`,
+          overflowX: "hidden",
         }}
       >
         {/* TOPBAR */}

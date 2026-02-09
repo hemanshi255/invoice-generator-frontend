@@ -134,17 +134,11 @@ const Login = () => {
       <Box
         sx={{
           py: 10,
-          backgroundColor: "#dddddd",
+          backgroundColor: "#355c80",
           minHeight: "82vh",
           display: "flex",
           alignItems: "center",
-          backgroundImage: `
-          linear-gradient(
-              rgba(15, 32, 39, 0.45),
-              rgba(44, 83, 100, 0.45)
-            ),
-            url("/img/hero-bg.png")
-          `,
+
           backgroundSize: "cover",
           backgroundPosition: "center",
           color: "#000",

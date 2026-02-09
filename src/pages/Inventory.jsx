@@ -96,7 +96,7 @@ const tableContainerSx = {
   borderRadius: "8px",
   border: "1px solid #e2e8f0",
   boxShadow: "none",
-  overflow: "auto",
+  overflowX: "auto",
 };
 
 const tableHeadCellSx = {
@@ -297,7 +297,7 @@ const Inventory = () => {
           backgroundColor: "#dddddd",
         }}
       >
-        <Container maxWidth="md">
+        <Container maxWidth={false}>
           <Dialog
             open={openModal}
             onClose={() => setOpenModal(false)}
@@ -406,9 +406,10 @@ const Inventory = () => {
           </Typography>
 
           <Stack
-            direction="row"
+            direction={{ xs: "column", sm: "row" }}
+            spacing={2}
             justifyContent="space-between"
-            alignItems="center"
+            alignItems={{ xs: "stretch", sm: "center" }}
             mb={2}
           >
             <TextField
@@ -417,7 +418,7 @@ const Inventory = () => {
               value={search}
               onChange={(e) => setSearch(e.target.value)}
               sx={{
-                width: "250px",
+                width: { xs: "100%", sm: "250px" },
                 backgroundColor: "#fff",
                 borderRadius: "6px",
               }}
@@ -428,6 +429,7 @@ const Inventory = () => {
               sx={{
                 backgroundColor: "#0f2a44",
                 fontWeight: 600,
+                width: { xs: "100%", sm: "auto" },
               }}
               onClick={() => {
                 setIni({
@@ -447,12 +449,7 @@ const Inventory = () => {
 
           {/* ---inventory-list-table--- */}
 
-          <TableContainer
-            component={Paper}
-            sx={{
-              tableContainerSx,
-            }}
-          >
+          <TableContainer component={Paper} sx={tableContainerSx}>
             <Table sx={{ background: "transparent", color: "#fff" }}>
               <TableHead>
                 <TableRow>

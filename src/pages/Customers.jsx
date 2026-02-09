@@ -95,7 +95,7 @@ const tableContainerSx = {
   borderRadius: "8px",
   border: "1px solid #e2e8f0",
   boxShadow: "none",
-  overflow: "auto",
+  overflowX: "auto",
 };
 
 const tableHeadCellSx = {
@@ -276,7 +276,7 @@ const Customers = () => {
           backgroundColor: "#dddddd",
         }}
       >
-        <Container maxWidth="md">
+        <Container maxWidth={false}>
           {/* ---customer-form--- */}
           <Dialog
             open={openModal}
@@ -354,9 +354,10 @@ const Customers = () => {
           </Typography>
 
           <Stack
-            direction="row"
+            direction={{ xs: "column", sm: "row" }}
+            spacing={2}
             justifyContent="space-between"
-            alignItems="center"
+            alignItems={{ xs: "stretch", sm: "center" }}
             mb={2}
           >
             <TextField
@@ -365,7 +366,7 @@ const Customers = () => {
               value={search}
               onChange={(e) => setSearch(e.target.value)}
               sx={{
-                width: "250px",
+                width: { xs: "100%", sm: "250px" },
                 backgroundColor: "#fff",
                 borderRadius: "6px",
               }}
@@ -376,6 +377,7 @@ const Customers = () => {
               sx={{
                 backgroundColor: "#0f2a44",
                 fontWeight: 600,
+                width: { xs: "100%", sm: "auto" },
               }}
               onClick={() => {
                 setIni({
@@ -394,12 +396,7 @@ const Customers = () => {
 
           {/* ---customer-list-table--- */}
 
-          <TableContainer
-            component={Paper}
-            sx={{
-              tableContainerSx,
-            }}
-          >
+          <TableContainer component={Paper} sx={tableContainerSx}>
             <Table sx={{ background: "transparent", color: "#fff" }}>
               <TableHead>
                 <TableRow>

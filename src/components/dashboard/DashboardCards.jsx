@@ -88,16 +88,13 @@ const DashboardCards = () => {
                 position: "relative",
                 p: 3,
                 height: 130,
-
                 backgroundColor: "#0f2a44",
                 border: "1px solid #e0e0e0",
-
+                borderRadius: "10px",
                 display: "flex",
                 flexDirection: "column",
                 justifyContent: "space-between",
-
                 transition: "0.35s ease",
-
                 "&:hover": {
                   transform: "translateY(-6px)",
                 },

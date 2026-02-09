@@ -209,7 +209,14 @@ const InvoiceDetail = () => {
             </Typography>
 
             <Stack spacing={1}>
-              <Stack direction="row" sx={{ justifyContent: "space-between" }}>
+              <Stack
+                direction={{ xs: "column", sm: "row" }}
+                spacing={1}
+                sx={{
+                  justifyContent: "space-between",
+                  alignItems: { xs: "flex-start", sm: "center" },
+                }}
+              >
                 <Typography sx={{ color: "#888888" }}>
                   <strong style={{ color: "#000" }}>GST : </strong>
                   {profile.gst}
@@ -219,7 +226,14 @@ const InvoiceDetail = () => {
                   {profile.email}
                 </Typography>
               </Stack>
-              <Stack direction="row" sx={{ justifyContent: "space-between" }}>
+              <Stack
+                direction={{ xs: "column", sm: "row" }}
+                spacing={1}
+                sx={{
+                  justifyContent: "space-between",
+                  alignItems: { xs: "flex-start", sm: "center" },
+                }}
+              >
                 <Typography sx={{ color: "#888888" }}>
                   <strong style={{ color: "#000" }}>Phone : </strong>
                   {profile.phone}
