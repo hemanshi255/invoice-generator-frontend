@@ -1,5 +1,3 @@
-// ===src/components/layout/Toprbar.jsx==
-
 import React, { useContext } from "react";
 import {
   AppBar,
@@ -39,9 +37,6 @@ const menuItemStyle = {
 const Topbar = ({ onMenuClick }) => {
   const [anchorEl, setAnchorEl] = React.useState(null);
   const open = Boolean(anchorEl);
-  const { setIsLoggedIn } = useContext(AppContext);
-
-  const history = useHistory();
 
   const handleOpen = (event) => {
     setAnchorEl(event.currentTarget);
@@ -105,7 +100,7 @@ const Topbar = ({ onMenuClick }) => {
             mr: 1,
           }}
         >
-          Invoice
+          Lab Invoice
         </Typography>
 
         <Box sx={{ flexGrow: 1 }} />

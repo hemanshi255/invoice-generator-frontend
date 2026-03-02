@@ -1,5 +1,3 @@
-// src/pages/Dashboard.jsx
-
 import React, { useState } from "react";
 import { Box } from "@mui/material";
 import Topbar from "../components/layout/Topbar";
@@ -11,6 +9,11 @@ import dashboardTheme from "../styles/DashboardTheme";
 import Customers from "./Customers";
 import CreateInvoice from "./CreateInvoice";
 import Invoices from "./Invoices";
+import History from "./History";
+import Cash from "./Cash";
+import Bank from "./Bank";
+import Purchase from "./Purchase";
+import Selling from "./Selling";
 
 const TOPBAR_HEIGHT = 72;
 
@@ -24,9 +27,9 @@ const Dashboard = () => {
         display: "flex",
         minHeight: "100vh",
         background: dashboardTheme.colors.background,
+        overflow: "hidden",
       }}
     >
-      {/* SIDEBAR */}
       <Sidebar
         activePage={activePage}
         setActivePage={setActivePage}
@@ -35,20 +38,22 @@ const Dashboard = () => {
         onClose={() => setMobileOpen(false)}
       />
 
-      {/* MAIN CONTENT */}
       <Box
         sx={{
           flexGrow: 1,
           pt: `${TOPBAR_HEIGHT}px`,
+          width: { xs: "100%", md: `calc(100% - 260px)` },
           overflowX: "hidden",
+          minHeight: "100vh",
         }}
       >
-        {/* TOPBAR */}
         <Topbar onMenuClick={() => setMobileOpen(true)} />
 
-        {/* PAGE CONTENT */}
         <Box
-          sx={{ px: { xs: 1.5, sm: 4, md: 4 }, py: { xs: 4, sm: 4, md: 4 } }}
+          sx={{
+            px: { xs: 1, sm: 3, md: 4 },
+            py: { xs: 2, sm: 3, md: 4 },
+          }}
         >
           {activePage === "dashboard" && <DashboardCards />}
           {activePage === "products" && <Products />}
@@ -56,6 +61,11 @@ const Dashboard = () => {
           {activePage === "customers" && <Customers />}
           {activePage === "create-invoice" && <CreateInvoice />}
           {activePage === "invoices" && <Invoices />}
+          {activePage === "purchase" && <Purchase />}
+          {activePage === "selling" && <Selling />}
+          {activePage === "cash" && <Cash />}
+          {activePage === "bank" && <Bank />}
+          {activePage === "history" && <History />}
         </Box>
       </Box>
     </Box>

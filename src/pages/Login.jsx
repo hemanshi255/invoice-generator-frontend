@@ -1,5 +1,3 @@
-// --src/pages/Login.jsx--
-
 import { useState, useContext } from "react";
 import {
   Container,
@@ -16,12 +14,12 @@ import axios from "axios";
 import Link from "@mui/material/Link";
 import { useHistory } from "react-router-dom";
 import { AppContext } from "../context/AppContext";
+import BASE_URL from "../utils/api";
 
 const fieldSx = {
   "& .MuiInputBase-input": {
     color: "#1e293b",
     backgroundColor: "#ffffff",
-    textTransform: "capitalize",
     fontSize: "14px",
   },
 
@@ -95,7 +93,7 @@ const Login = () => {
 
   const handleLogin = async (values) => {
     try {
-      const res = await axios.post("http://localhost:3000/auth/login", values);
+      const res = await axios.post(`${BASE_URL}/auth/login`, values);
 
       localStorage.setItem("user", JSON.stringify(res.data.user));
       localStorage.setItem("isAdmin", "true");
@@ -112,7 +110,7 @@ const Login = () => {
 
   const handleSignup = async (values, { resetForm }) => {
     try {
-      await axios.post("http://localhost:3000/auth/signup", values);
+      await axios.post(`${BASE_URL}/auth/signup`, values);
 
       setSnackbar({
         open: true,

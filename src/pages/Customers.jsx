@@ -1,5 +1,3 @@
-// ==src/pages/Customers.jsx===
-
 import { useState, useEffect } from "react";
 import {
   Container,
@@ -20,9 +18,10 @@ import Box from "@mui/material/Box";
 import { Formik, Form, Field } from "formik";
 import axios from "axios";
 import { TableContainer } from "@mui/material";
-import { MdDelete } from "react-icons/md";
-import { MdEdit } from "react-icons/md";
+import { MdDelete, MdEdit } from "react-icons/md";
 import { Dialog, DialogTitle, DialogContent } from "@mui/material";
+import getUser from "../utils/getUser";
+import BASE_URL from "../utils/api";
 
 const fieldSx = {
   "& .MuiInputBase-input": {
@@ -31,63 +30,18 @@ const fieldSx = {
     textTransform: "capitalize",
     fontSize: "14px",
   },
-
   "& .MuiOutlinedInput-root": {
     borderRadius: "6px",
     backgroundColor: "#ffffff",
-
-    "& fieldset": {
-      borderColor: "#cbd5e1",
-    },
-
-    "&:hover fieldset": {
-      borderColor: "#64748b",
-    },
-
-    "&.Mui-focused fieldset": {
-      borderColor: "#1e3a8a",
-      borderWidth: "1.5px",
-    },
+    "& fieldset": { borderColor: "#cbd5e1" },
+    "&:hover fieldset": { borderColor: "#64748b" },
+    "&.Mui-focused fieldset": { borderColor: "#1e3a8a", borderWidth: "1.5px" },
   },
-
-  "& .MuiInputLabel-root": {
-    color: "#475569",
-    fontSize: "13px",
-  },
-
-  "& .MuiInputLabel-root.Mui-focused": {
-    color: "#1e3a8a",
-  },
-
-  "& select": {
-    backgroundColor: "#ffffff",
-    color: "#1e293b",
-  },
-
-  "& .MuiMenuItem-root": {
-    fontSize: "14px",
-    color: "#1e293b",
-  },
-
-  "& .MuiMenuItem-root.Mui-selected": {
-    backgroundColor: "#e0e7ff",
-  },
-
-  "& .MuiMenuItem-root:hover": {
-    backgroundColor: "#f1f5f9",
-  },
-
-  "& .MuiOutlinedInput-root.Mui-disabled fieldset": {
-    borderColor: "#e2e8f0",
-  },
-
-  "& .MuiInputLabel-root.Mui-disabled": {
-    color: "#94a3b8",
-  },
-
-  "& .MuiInputBase-input.Mui-disabled": {
-    WebkitTextFillColor: "#94a3b8",
-  },
+  "& .MuiInputLabel-root": { color: "#475569", fontSize: "13px" },
+  "& .MuiInputLabel-root.Mui-focused": { color: "#1e3a8a" },
+  "& .MuiOutlinedInput-root.Mui-disabled fieldset": { borderColor: "#e2e8f0" },
+  "& .MuiInputLabel-root.Mui-disabled": { color: "#94a3b8" },
+  "& .MuiInputBase-input.Mui-disabled": { WebkitTextFillColor: "#94a3b8" },
 };
 
 const tableContainerSx = {
@@ -97,7 +51,6 @@ const tableContainerSx = {
   boxShadow: "none",
   overflowX: "auto",
 };
-
 const tableHeadCellSx = {
   fontWeight: 600,
   fontSize: "13px",
@@ -105,20 +58,13 @@ const tableHeadCellSx = {
   backgroundColor: "#f8fafc",
   borderBottom: "1px solid #e2e8f0",
 };
-
 const tableBodyCellSx = {
   fontSize: "14px",
   color: "#334155",
   borderBottom: "1px solid #f1f5f9",
   textTransform: "capitalize",
 };
-
-const tableRowSx = {
-  "&:hover": {
-    backgroundColor: "#f8fafc",
-  },
-};
-
+const tableRowSx = { "&:hover": { backgroundColor: "#f8fafc" } };
 const actionBtnSx = {
   minWidth: "36px",
   height: "36px",
@@ -127,18 +73,17 @@ const actionBtnSx = {
 };
 
 const Customers = () => {
+  const user = getUser();
+  const userId = user?.id;
+
   const [customers, setCustomers] = useState([]);
   const [search, setSearch] = useState("");
   const [openModal, setOpenModal] = useState(false);
-
   const [snackbar, setSnackbar] = useState({
     open: false,
     message: "",
     severity: "error",
   });
-
-  // --initialValues--
-
   const [ini, setIni] = useState({
     name: "",
     organization: "",
@@ -147,29 +92,22 @@ const Customers = () => {
   });
   const [editIndex, setEditIndex] = useState(null);
 
-  // --customers-fetch [GET]--
-
   const fetchCustomers = () => {
     axios
-      .get("http://localhost:3000/customer")
-
-      .then((res) => {
-        setCustomers(res.data.data);
-      })
-      .catch((err) => {
+      .get(`${BASE_URL}/customer?userId=${userId}`)
+      .then((res) => setCustomers(res.data.data))
+      .catch((err) =>
         setSnackbar({
           open: true,
           message: err.response?.data,
           severity: "error",
-        });
-      });
+        }),
+      );
   };
 
   useEffect(() => {
-    fetchCustomers();
-  }, []);
-
-  // ---handleData [PATCH & POST]---
+    if (userId) fetchCustomers();
+  }, [userId]);
 
   const handleData = (values, { resetForm }) => {
     if (!values.name || !values.phone) {
@@ -180,10 +118,9 @@ const Customers = () => {
       });
       return;
     }
-
     if (editIndex !== null) {
       axios
-        .patch("http://localhost:3000/customer/editData/" + editIndex, values)
+        .patch(`${BASE_URL}/customer/editData/${editIndex}`, values)
         .then(() => {
           setSnackbar({
             open: true,
@@ -192,25 +129,22 @@ const Customers = () => {
           });
           setEditIndex(null);
           fetchCustomers();
-          setIni({
-            name: "",
-            organization: "",
-            phone: "",
-            gst: "",
-          });
-
+          setIni({ name: "", organization: "", phone: "", gst: "" });
           resetForm();
         })
-        .catch(() => {
+        .catch(() =>
           setSnackbar({
             open: true,
             message: "Data Not Updated",
             severity: "error",
-          });
-        });
+          }),
+        );
     } else {
       axios
-        .post("http://localhost:3000/customer/createData", values)
+        .post(`${BASE_URL}/customer/createData`, {
+          ...values,
+          userId,
+        })
         .then(() => {
           setSnackbar({
             open: true,
@@ -220,21 +154,15 @@ const Customers = () => {
           fetchCustomers();
           resetForm();
         })
-        .catch((error) => {
-          setSnackbar({
-            open: true,
-            message: error,
-            severity: "error",
-          });
-        });
+        .catch((error) =>
+          setSnackbar({ open: true, message: error, severity: "error" }),
+        );
     }
   };
 
-  // ---deleteData--
-
   const deleteData = (index) => {
     axios
-      .delete("http://localhost:3000/customer/deleteData/" + index)
+      .delete(`${BASE_URL}/customer/deleteData/${index}`)
       .then(() => {
         setSnackbar({
           open: true,
@@ -243,240 +171,215 @@ const Customers = () => {
         });
         fetchCustomers();
       })
-      .catch(() => {
+      .catch(() =>
         setSnackbar({
           open: true,
           message: "Data Not Deleted",
           severity: "error",
-        });
-      });
+        }),
+      );
   };
 
-  // ---editData---
-
   const editData = (index) => {
-    const selectedUser = customers.find((u) => u._id === index);
-    if (selectedUser) {
+    const selected = customers.find((u) => u._id === index);
+    if (selected) {
       setIni({
-        name: selectedUser.name,
-        organization: selectedUser.organization,
-        phone: selectedUser.phone,
-        gst: selectedUser.gst,
+        name: selected.name,
+        organization: selected.organization,
+        phone: selected.phone,
+        gst: selected.gst,
       });
-
       setEditIndex(index);
       setOpenModal(true);
     }
   };
+
   return (
-    <>
-      <Box
-        sx={{
-          py: "60px",
-          backgroundColor: "#dddddd",
-        }}
-      >
-        <Container maxWidth={false}>
-          {/* ---customer-form--- */}
-          <Dialog
-            open={openModal}
-            onClose={() => setOpenModal(false)}
-            fullWidth
-            maxWidth="md"
-          >
-            <DialogTitle sx={{ fontWeight: 600 }}>Add Product</DialogTitle>
-
-            <DialogContent>
-              <Formik
-                enableReinitialize
-                initialValues={ini}
-                onSubmit={(values, actions) => {
-                  handleData(values, actions);
-                  setOpenModal(false);
-                }}
-              >
-                {({ values }) => (
-                  <Form>
-                    <Stack spacing={2}>
-                      <Field
-                        name="name"
-                        label="Name"
-                        as={TextField}
-                        fullWidth
-                        sx={fieldSx}
-                      />
-
-                      <Field
-                        name="organization"
-                        label="Organization"
-                        as={TextField}
-                        fullWidth
-                        sx={fieldSx}
-                      />
-
-                      <Field
-                        name="phone"
-                        label="Phone"
-                        as={TextField}
-                        fullWidth
-                        sx={fieldSx}
-                      />
-
-                      <Field
-                        name="gst"
-                        label="GST Number"
-                        as={TextField}
-                        fullWidth
-                        sx={fieldSx}
-                      />
-
-                      <Button
-                        variant="contained"
-                        type="submit"
-                        sx={{
-                          mt: 2,
-                          fontWeight: 600,
-                          color: "#fff",
-                          backgroundColor: "#0f2a44",
-                        }}
-                      >
-                        Add Customer
-                      </Button>
-                    </Stack>
-                  </Form>
-                )}
-              </Formik>
-            </DialogContent>
-          </Dialog>
-
-          <Typography variant="h6" gutterBottom sx={{ color: "#000", mb: 2 }}>
-            Customer List
-          </Typography>
-
-          <Stack
-            direction={{ xs: "column", sm: "row" }}
-            spacing={2}
-            justifyContent="space-between"
-            alignItems={{ xs: "stretch", sm: "center" }}
-            mb={2}
-          >
-            <TextField
-              placeholder="Search by product name"
-              size="small"
-              value={search}
-              onChange={(e) => setSearch(e.target.value)}
-              sx={{
-                width: { xs: "100%", sm: "250px" },
-                backgroundColor: "#fff",
-                borderRadius: "6px",
-              }}
-            />
-
-            <Button
-              variant="contained"
-              sx={{
-                backgroundColor: "#0f2a44",
-                fontWeight: 600,
-                width: { xs: "100%", sm: "auto" },
-              }}
-              onClick={() => {
-                setIni({
-                  name: "",
-                  organization: "",
-                  phone: "",
-                  gst: "",
-                });
-                setEditIndex(null);
-                setOpenModal(true);
+    <Box sx={{ py: 2, backgroundColor: "#dddddd" }}>
+      <Container maxWidth={false}>
+        <Dialog
+          open={openModal}
+          onClose={() => setOpenModal(false)}
+          fullWidth
+          maxWidth="md"
+        >
+          <DialogTitle sx={{ fontWeight: 600 }}>Add Customer</DialogTitle>
+          <DialogContent>
+            <Formik
+              enableReinitialize
+              initialValues={ini}
+              onSubmit={(values, actions) => {
+                handleData(values, actions);
+                setOpenModal(false);
               }}
             >
-              + Add Customer
-            </Button>
-          </Stack>
+              {() => (
+                <Form>
+                  <Stack spacing={2}>
+                    <Field
+                      name="name"
+                      label="Name"
+                      as={TextField}
+                      fullWidth
+                      sx={fieldSx}
+                    />
+                    <Field
+                      name="organization"
+                      label="Organization"
+                      as={TextField}
+                      fullWidth
+                      sx={fieldSx}
+                    />
+                    <Field
+                      name="phone"
+                      label="Phone"
+                      as={TextField}
+                      fullWidth
+                      sx={fieldSx}
+                    />
+                    <Field
+                      name="gst"
+                      label="GST Number"
+                      as={TextField}
+                      fullWidth
+                      sx={fieldSx}
+                    />
+                    <Button
+                      variant="contained"
+                      type="submit"
+                      sx={{
+                        mt: 2,
+                        fontWeight: 600,
+                        color: "#fff",
+                        backgroundColor: "#0f2a44",
+                      }}
+                    >
+                      Add Customer
+                    </Button>
+                  </Stack>
+                </Form>
+              )}
+            </Formik>
+          </DialogContent>
+        </Dialog>
 
-          {/* ---customer-list-table--- */}
+        <Typography variant="h5" sx={{ color: "#000", mb: 3, fontWeight: 600 }}>
+          Customer List
+        </Typography>
 
-          <TableContainer component={Paper} sx={tableContainerSx}>
-            <Table sx={{ background: "transparent", color: "#fff" }}>
-              <TableHead>
-                <TableRow>
-                  <TableCell sx={tableHeadCellSx}>Name</TableCell>
-                  <TableCell sx={tableHeadCellSx}>Organization</TableCell>
-                  <TableCell sx={tableHeadCellSx}>Phone</TableCell>
-                  <TableCell sx={tableHeadCellSx}>GST</TableCell>
-                  <TableCell sx={tableHeadCellSx}>EDIT</TableCell>
-                  <TableCell sx={tableHeadCellSx}>Delete</TableCell>
-                </TableRow>
-              </TableHead>
-              <TableBody>
-                {Array.isArray(customers) &&
-                  customers
-                    .filter((p) =>
-                      p.name.toLowerCase().includes(search.toLowerCase()),
-                    )
-                    .map((c, index) => (
-                      <TableRow key={index} sx={tableRowSx}>
-                        <TableCell sx={tableBodyCellSx}>{c.name}</TableCell>
-                        <TableCell sx={tableBodyCellSx}>
-                          {c.organization}
-                        </TableCell>
-                        <TableCell sx={tableBodyCellSx}>{c.phone}</TableCell>
-                        <TableCell sx={tableBodyCellSx}>{c.gst}</TableCell>
-                        <TableCell>
-                          <Button
-                            variant="outlined"
-                            color="primary"
-                            size="small"
-                            onClick={() => editData(c._id)}
-                            sx={{
-                              ...actionBtnSx,
-                              borderColor: "#1e3a8a",
-                              color: "#1e3a8a",
-                            }}
-                          >
-                            <MdEdit />
-                          </Button>
-                        </TableCell>
-                        <TableCell>
-                          <Button
-                            variant="outlined"
-                            color="error"
-                            size="small"
-                            onClick={() => deleteData(c._id)}
-                            sx={{
-                              ...actionBtnSx,
-                              borderColor: "#dc2626",
-                              color: "#dc2626",
-                            }}
-                          >
-                            <MdDelete />
-                          </Button>
-                        </TableCell>
-                      </TableRow>
-                    ))}
-              </TableBody>
-            </Table>
-          </TableContainer>
+        <Stack
+          direction={{ xs: "column", sm: "row" }}
+          spacing={2}
+          justifyContent="space-between"
+          alignItems={{ xs: "stretch", sm: "center" }}
+          mb={2}
+        >
+          <TextField
+            placeholder="Search by customer name"
+            size="small"
+            value={search}
+            onChange={(e) => setSearch(e.target.value)}
+            sx={{
+              width: { xs: "100%", sm: "250px" },
+              backgroundColor: "#fff",
+              borderRadius: "6px",
+            }}
+          />
+          <Button
+            variant="contained"
+            sx={{
+              backgroundColor: "#0f2a44",
+              fontWeight: 600,
+              width: { xs: "100%", sm: "auto" },
+            }}
+            onClick={() => {
+              setIni({ name: "", organization: "", phone: "", gst: "" });
+              setEditIndex(null);
+              setOpenModal(true);
+            }}
+          >
+            + Add Customer
+          </Button>
+        </Stack>
 
-          {/* ---snackbar--- */}
+        <TableContainer component={Paper} sx={tableContainerSx}>
+          <Table>
+            <TableHead>
+              <TableRow>
+                <TableCell sx={tableHeadCellSx}>Name</TableCell>
+                <TableCell sx={tableHeadCellSx}>Organization</TableCell>
+                <TableCell sx={tableHeadCellSx}>Phone</TableCell>
+                <TableCell sx={tableHeadCellSx}>GST</TableCell>
+                <TableCell sx={tableHeadCellSx}>Edit</TableCell>
+                <TableCell sx={tableHeadCellSx}>Delete</TableCell>
+              </TableRow>
+            </TableHead>
+            <TableBody>
+              {Array.isArray(customers) &&
+                customers
+                  .filter((p) =>
+                    p.name.toLowerCase().includes(search.toLowerCase()),
+                  )
+                  .map((c, index) => (
+                    <TableRow key={index} sx={tableRowSx}>
+                      <TableCell sx={tableBodyCellSx}>{c.name}</TableCell>
+                      <TableCell sx={tableBodyCellSx}>
+                        {c.organization}
+                      </TableCell>
+                      <TableCell sx={tableBodyCellSx}>{c.phone}</TableCell>
+                      <TableCell sx={tableBodyCellSx}>{c.gst}</TableCell>
+                      <TableCell>
+                        <Button
+                          variant="outlined"
+                          color="primary"
+                          size="small"
+                          onClick={() => editData(c._id)}
+                          sx={{
+                            ...actionBtnSx,
+                            borderColor: "#1e3a8a",
+                            color: "#1e3a8a",
+                          }}
+                        >
+                          <MdEdit />
+                        </Button>
+                      </TableCell>
+                      <TableCell>
+                        <Button
+                          variant="outlined"
+                          color="error"
+                          size="small"
+                          onClick={() => deleteData(c._id)}
+                          sx={{
+                            ...actionBtnSx,
+                            borderColor: "#dc2626",
+                            color: "#dc2626",
+                          }}
+                        >
+                          <MdDelete />
+                        </Button>
+                      </TableCell>
+                    </TableRow>
+                  ))}
+            </TableBody>
+          </Table>
+        </TableContainer>
 
-          <Snackbar
-            open={snackbar.open}
-            autoHideDuration={3000}
+        <Snackbar
+          open={snackbar.open}
+          autoHideDuration={3000}
+          onClose={() => setSnackbar({ ...snackbar, open: false })}
+          anchorOrigin={{ vertical: "top", horizontal: "center" }}
+        >
+          <Alert
             onClose={() => setSnackbar({ ...snackbar, open: false })}
-            anchorOrigin={{ vertical: "top", horizontal: "center" }}
+            severity={snackbar.severity}
+            sx={{ width: "100%" }}
           >
-            <Alert
-              onClose={() => setSnackbar({ ...snackbar, open: false })}
-              severity={snackbar.severity}
-              sx={{ width: "100%" }}
-            >
-              {snackbar.message}
-            </Alert>
-          </Snackbar>
-        </Container>
-      </Box>
-    </>
+            {snackbar.message}
+          </Alert>
+        </Snackbar>
+      </Container>
+    </Box>
   );
 };
 

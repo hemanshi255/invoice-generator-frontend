@@ -1,5 +1,3 @@
-// src/pages/CreateInvoice.jsx
-
 import { useEffect, useState } from "react";
 import {
   Container,
@@ -19,6 +17,8 @@ import {
 } from "@mui/material";
 import axios from "axios";
 import { TableContainer } from "@mui/material";
+import getUser from "../utils/getUser";
+import BASE_URL from "../utils/api";
 
 const fieldSx = {
   "& .MuiInputBase-input": {
@@ -27,64 +27,23 @@ const fieldSx = {
     textTransform: "capitalize",
     fontSize: "14px",
   },
-
   "& .MuiOutlinedInput-root": {
     borderRadius: "6px",
     backgroundColor: "#ffffff",
     mb: 2,
-
-    "& fieldset": {
-      borderColor: "#cbd5e1",
-    },
-
-    "&:hover fieldset": {
-      borderColor: "#64748b",
-    },
-
-    "&.Mui-focused fieldset": {
-      borderColor: "#1e3a8a",
-      borderWidth: "1.5px",
-    },
+    "& fieldset": { borderColor: "#cbd5e1" },
+    "&:hover fieldset": { borderColor: "#64748b" },
+    "&.Mui-focused fieldset": { borderColor: "#1e3a8a", borderWidth: "1.5px" },
   },
-
-  "& .MuiInputLabel-root": {
-    color: "#475569",
-    fontSize: "13px",
-  },
-
-  "& .MuiInputLabel-root.Mui-focused": {
-    color: "#1e3a8a",
-  },
-
-  "& select": {
-    backgroundColor: "#ffffff",
-    color: "#1e293b",
-  },
-
-  "& .MuiMenuItem-root": {
-    fontSize: "14px",
-    color: "#1e293b",
-  },
-
-  "& .MuiMenuItem-root.Mui-selected": {
-    backgroundColor: "#e0e7ff",
-  },
-
-  "& .MuiMenuItem-root:hover": {
-    backgroundColor: "#f1f5f9",
-  },
-
-  "& .MuiOutlinedInput-root.Mui-disabled fieldset": {
-    borderColor: "#e2e8f0",
-  },
-
-  "& .MuiInputLabel-root.Mui-disabled": {
-    color: "#94a3b8",
-  },
-
-  "& .MuiInputBase-input.Mui-disabled": {
-    WebkitTextFillColor: "#94a3b8",
-  },
+  "& .MuiInputLabel-root": { color: "#475569", fontSize: "13px" },
+  "& .MuiInputLabel-root.Mui-focused": { color: "#1e3a8a" },
+  "& select": { backgroundColor: "#ffffff", color: "#1e293b" },
+  "& .MuiMenuItem-root": { fontSize: "14px", color: "#1e293b" },
+  "& .MuiMenuItem-root.Mui-selected": { backgroundColor: "#e0e7ff" },
+  "& .MuiMenuItem-root:hover": { backgroundColor: "#f1f5f9" },
+  "& .MuiOutlinedInput-root.Mui-disabled fieldset": { borderColor: "#e2e8f0" },
+  "& .MuiInputLabel-root.Mui-disabled": { color: "#94a3b8" },
+  "& .MuiInputBase-input.Mui-disabled": { WebkitTextFillColor: "#94a3b8" },
 };
 
 const tableContainerSx = {
@@ -111,16 +70,7 @@ const tableBodyCellSx = {
 };
 
 const tableRowSx = {
-  "&:hover": {
-    backgroundColor: "#f8fafc",
-  },
-};
-
-const actionBtnSx = {
-  minWidth: "36px",
-  height: "36px",
-  borderRadius: "6px",
-  boxShadow: "none",
+  "&:hover": { backgroundColor: "#f8fafc" },
 };
 
 const CreateInvoice = () => {
@@ -128,6 +78,8 @@ const CreateInvoice = () => {
   const [products, setProducts] = useState([]);
   const [inventories, setInventories] = useState([]);
   const [invoices, setInvoices] = useState([]);
+  const [bankList, setBankList] = useState([]);
+  const [selectedBankId, setSelectedBankId] = useState("");
 
   const [snackbar, setSnackbar] = useState({
     open: false,
@@ -139,30 +91,36 @@ const CreateInvoice = () => {
   const [product, setProduct] = useState("");
   const [batch, setBatch] = useState("");
   const [quantity, setQuantity] = useState("");
+  const [paymentMethod, setPaymentMethod] = useState("");
 
   const [items, setItems] = useState([]);
 
   const invoiceNumber = `INV-${Date.now()}`;
   const date = new Date().toISOString().split("T")[0];
 
-  // ---customers,products & inventories-API [GET]--
-
   useEffect(() => {
+    const user = getUser();
+    const userId = user?.id;
+
     axios
-      .get("http://localhost:3000/customer")
+      .get(`${BASE_URL}/customer?userId=${userId}`)
       .then((res) => setCustomers(res.data.data));
 
     axios
-      .get("http://localhost:3000/product")
+      .get(`${BASE_URL}/product?userId=${userId}`)
       .then((res) => setProducts(res.data.data));
 
     axios
-      .get("http://localhost:3000/inventory")
+      .get(`${BASE_URL}/inventory?userId=${userId}`)
       .then((res) => setInventories(res.data.Data || res.data.data));
 
     axios
-      .get("http://localhost:3000/invoice")
+      .get(`${BASE_URL}/invoice?userId=${userId}`)
       .then((res) => setInvoices(res.data.data));
+
+    axios
+      .get(`${BASE_URL}/balance/getBankDetail?userId=${userId}`)
+      .then((res) => setBankList(res.data.data || []));
   }, []);
 
   const selectedProduct =
@@ -182,30 +140,11 @@ const CreateInvoice = () => {
         )
       : null;
 
-  // ---getSoldQty--
-
-  const getSoldQty = () => {
-    if (!product || !batch) return 0;
-
-    let sold = 0;
-
-    invoices.forEach((inv) => {
-      inv.items?.forEach((item) => {
-        if (item.product?._id === product && item.batch === batch) {
-          sold += Number(item.quantity);
-        }
-      });
-    });
-
-    return sold;
-  };
-
-  // ---addItem---
   const addItem = () => {
     if (!selectedProduct || !selectedInventory || !quantity) {
       setSnackbar({
         open: true,
-        message: "Product,Batch and Quantity required",
+        message: "Product, Batch and Quantity required",
         severity: "error",
       });
       return;
@@ -214,16 +153,10 @@ const CreateInvoice = () => {
     const qty = Number(quantity);
     const price = Number(selectedProduct.price);
     const tax = Number(selectedProduct.tax);
-
-    const soldQty = getSoldQty();
-    const availableQty = selectedInventory.quantity - soldQty;
+    const availableQty = selectedInventory.quantity;
 
     if (availableQty <= 0) {
-      setSnackbar({
-        open: true,
-        message: "Out of stock",
-        severity: "error",
-      });
+      setSnackbar({ open: true, message: "Out of stock", severity: "error" });
       return;
     }
 
@@ -235,8 +168,6 @@ const CreateInvoice = () => {
       });
       return;
     }
-
-    setSnackbar("");
 
     const total = qty * price + (qty * price * tax) / 100;
 
@@ -258,8 +189,6 @@ const CreateInvoice = () => {
     setQuantity("");
   };
 
-  // ---total-calculation---
-
   const subTotal = items.reduce(
     (sum, item) => sum + item.price * item.quantity,
     0,
@@ -272,12 +201,39 @@ const CreateInvoice = () => {
 
   const grandTotal = subTotal + gstAmount;
 
-  // ---saveInvoice---
-
   const saveInvoice = async () => {
-    if (!customer || items.length === 0) return;
+    const user = getUser();
+    const userId = user?.id;
+
+    if (!customer || items.length === 0) {
+      setSnackbar({
+        open: true,
+        message: "Customer and items required",
+        severity: "error",
+      });
+      return;
+    }
+
+    if (!paymentMethod) {
+      setSnackbar({
+        open: true,
+        message: "Please select payment method",
+        severity: "error",
+      });
+      return;
+    }
+
+    if (paymentMethod === "bank" && !selectedBankId) {
+      setSnackbar({
+        open: true,
+        message: "Please select a bank",
+        severity: "error",
+      });
+      return;
+    }
 
     const payload = {
+      userId,
       invoiceNumber,
       customer,
       date,
@@ -292,38 +248,53 @@ const CreateInvoice = () => {
       subTotal,
       gstAmount,
       grandTotal,
+      paymentMethod,
     };
 
-    await axios.post("http://localhost:3000/invoice/createData", payload);
+    try {
+      await axios.post(`${BASE_URL}/invoice/createData`, payload);
 
-    setSnackbar({
-      open: true,
-      message: "Invoice saved successfully",
-      severity: "success",
-    });
+      await axios.post(`${BASE_URL}/balance/sale`, {
+        userId,
+        type: paymentMethod,
+        amount: grandTotal,
+        note: `Invoice ${invoiceNumber}`,
+        bankId: paymentMethod === "bank" ? selectedBankId : undefined,
+      });
 
-    setCustomer("");
-    setItems([]);
+      const [inventoryRes, invoiceRes] = await Promise.all([
+        axios.get(`${BASE_URL}/inventory?userId=${userId}`),
+        axios.get(`${BASE_URL}/invoice?userId=${userId}`),
+      ]);
+
+      setInventories(inventoryRes.data.Data || inventoryRes.data.data);
+      setInvoices(invoiceRes.data.data);
+
+      setSnackbar({
+        open: true,
+        message: "Invoice saved & balance updated successfully",
+        severity: "success",
+      });
+      setCustomer("");
+      setPaymentMethod("");
+      setSelectedBankId("");
+      setItems([]);
+    } catch (error) {
+      setSnackbar({
+        open: true,
+        message: "Failed to save invoice",
+        severity: "error",
+      });
+    }
   };
 
   return (
-    <Box
-      sx={{
-        py: "60px",
-        backgroundColor: "#dddddd",
-      }}
-    >
+    <Box sx={{ py: 2, backgroundColor: "#dddddd" }}>
       <Container maxWidth={false}>
-        <Typography variant="h5" sx={{ my: 3, color: "#000" }}>
+        <Typography variant="h5" sx={{ color: "#000", mb: 3, fontWeight: 600 }}>
           Create Invoice
         </Typography>
-        <Paper
-          sx={{
-            p: 3,
-            mb: 4,
-            borderRadius: "18px",
-          }}
-        >
+        <Paper sx={{ p: 3, mb: 4, borderRadius: "18px" }}>
           {/* CUSTOMER */}
           <TextField
             select
@@ -336,7 +307,6 @@ const CreateInvoice = () => {
             <MenuItem value="">
               <em>Select Customer</em>
             </MenuItem>
-
             {Array.isArray(customers) &&
               customers.map((c) => (
                 <MenuItem key={c._id} value={c._id}>
@@ -357,7 +327,6 @@ const CreateInvoice = () => {
             <MenuItem value="">
               <em>Select Product</em>
             </MenuItem>
-
             {Array.isArray(products) &&
               products.map((p) => (
                 <MenuItem key={p._id} value={p._id}>
@@ -379,7 +348,6 @@ const CreateInvoice = () => {
             <MenuItem value="">
               <em>Select Batch</em>
             </MenuItem>
-
             {Array.isArray(productBatches) &&
               productBatches.map((inv) => (
                 <MenuItem key={inv._id} value={inv.batch}>
@@ -400,8 +368,7 @@ const CreateInvoice = () => {
 
           {selectedInventory && (
             <Typography sx={{ color: "#1de9b6", mb: 1 }}>
-              Available Stock:{" "}
-              {Math.max(selectedInventory.quantity - getSoldQty(), 0)}
+              Available Stock: {selectedInventory.quantity}
             </Typography>
           )}
 
@@ -419,10 +386,9 @@ const CreateInvoice = () => {
           </Button>
         </Paper>
 
-        {/* ---ItemList-table--- */}
-
+        {/* ITEMS TABLE */}
         <TableContainer component={Paper} sx={tableContainerSx}>
-          <Table sx={{ background: "transparent", color: "#fff" }}>
+          <Table>
             <TableHead>
               <TableRow>
                 <TableCell sx={tableHeadCellSx}>Product</TableCell>
@@ -446,20 +412,61 @@ const CreateInvoice = () => {
           </Table>
         </TableContainer>
 
-        {/* ---total--- */}
-
+        {/* TOTALS */}
         <Box sx={{ textAlign: "right", mt: 3, color: "#000" }}>
           <Typography>Sub Total: ₹{subTotal}</Typography>
           <Typography>GST: ₹{gstAmount}</Typography>
           <Typography variant="h6">Grand Total: ₹{grandTotal}</Typography>
         </Box>
 
-        {/* ---save Invoice-Btn--- */}
+        <TextField
+          select
+          fullWidth
+          label="Payment Method"
+          value={paymentMethod}
+          onChange={(e) => {
+            setPaymentMethod(e.target.value);
+            setSelectedBankId("");
+          }}
+          sx={{ ...fieldSx, mt: 2 }}
+        >
+          <MenuItem value="">
+            <em>Select Payment Method</em>
+          </MenuItem>
+          <MenuItem value="cash">💵 Cash</MenuItem>
+          <MenuItem value="bank">🏦 Bank</MenuItem>
+        </TextField>
 
+        {paymentMethod === "bank" && (
+          <TextField
+            select
+            fullWidth
+            label="Select Bank"
+            value={selectedBankId}
+            onChange={(e) => setSelectedBankId(e.target.value)}
+            sx={{ ...fieldSx, mt: 2 }}
+          >
+            <MenuItem value="">
+              <em>Select Bank</em>
+            </MenuItem>
+            {bankList.length === 0 ? (
+              <MenuItem disabled>
+                No banks added yet — go to Bank module to add
+              </MenuItem>
+            ) : (
+              bankList.map((bank) => (
+                <MenuItem key={bank._id} value={bank._id}>
+                  🏦 {bank.bankName} — ₹{bank.balance || 0}
+                </MenuItem>
+              ))
+            )}
+          </TextField>
+        )}
+
+        {/* SAVE BUTTON */}
         <Button
           fullWidth
           variant="contained"
-          color="success"
           sx={{
             mt: 2,
             fontWeight: 600,
@@ -470,8 +477,6 @@ const CreateInvoice = () => {
         >
           Save Invoice
         </Button>
-
-        {/* ---snackbar--- */}
 
         <Snackbar
           open={snackbar.open}

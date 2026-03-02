@@ -1,5 +1,3 @@
-// ==src/pages/Inventory.jsx===
-
 import { useState, useEffect } from "react";
 import {
   Container,
@@ -21,9 +19,10 @@ import Box from "@mui/material/Box";
 import { Formik, Form, Field } from "formik";
 import axios from "axios";
 import { TableContainer } from "@mui/material";
-import { MdDelete } from "react-icons/md";
-import { MdEdit } from "react-icons/md";
+import { MdDelete, MdEdit } from "react-icons/md";
 import { Dialog, DialogTitle, DialogContent } from "@mui/material";
+import getUser from "../utils/getUser";
+import BASE_URL from "../utils/api";
 
 const fieldSx = {
   "& .MuiInputBase-input": {
@@ -32,63 +31,18 @@ const fieldSx = {
     textTransform: "capitalize",
     fontSize: "14px",
   },
-
   "& .MuiOutlinedInput-root": {
     borderRadius: "6px",
     backgroundColor: "#ffffff",
-
-    "& fieldset": {
-      borderColor: "#cbd5e1",
-    },
-
-    "&:hover fieldset": {
-      borderColor: "#64748b",
-    },
-
-    "&.Mui-focused fieldset": {
-      borderColor: "#1e3a8a",
-      borderWidth: "1.5px",
-    },
+    "& fieldset": { borderColor: "#cbd5e1" },
+    "&:hover fieldset": { borderColor: "#64748b" },
+    "&.Mui-focused fieldset": { borderColor: "#1e3a8a", borderWidth: "1.5px" },
   },
-
-  "& .MuiInputLabel-root": {
-    color: "#475569",
-    fontSize: "13px",
-  },
-
-  "& .MuiInputLabel-root.Mui-focused": {
-    color: "#1e3a8a",
-  },
-
-  "& select": {
-    backgroundColor: "#ffffff",
-    color: "#1e293b",
-  },
-
-  "& .MuiMenuItem-root": {
-    fontSize: "14px",
-    color: "#1e293b",
-  },
-
-  "& .MuiMenuItem-root.Mui-selected": {
-    backgroundColor: "#e0e7ff",
-  },
-
-  "& .MuiMenuItem-root:hover": {
-    backgroundColor: "#f1f5f9",
-  },
-
-  "& .MuiOutlinedInput-root.Mui-disabled fieldset": {
-    borderColor: "#e2e8f0",
-  },
-
-  "& .MuiInputLabel-root.Mui-disabled": {
-    color: "#94a3b8",
-  },
-
-  "& .MuiInputBase-input.Mui-disabled": {
-    WebkitTextFillColor: "#94a3b8",
-  },
+  "& .MuiInputLabel-root": { color: "#475569", fontSize: "13px" },
+  "& .MuiInputLabel-root.Mui-focused": { color: "#1e3a8a" },
+  "& .MuiOutlinedInput-root.Mui-disabled fieldset": { borderColor: "#e2e8f0" },
+  "& .MuiInputLabel-root.Mui-disabled": { color: "#94a3b8" },
+  "& .MuiInputBase-input.Mui-disabled": { WebkitTextFillColor: "#94a3b8" },
 };
 
 const tableContainerSx = {
@@ -98,7 +52,6 @@ const tableContainerSx = {
   boxShadow: "none",
   overflowX: "auto",
 };
-
 const tableHeadCellSx = {
   fontWeight: 600,
   fontSize: "13px",
@@ -106,20 +59,13 @@ const tableHeadCellSx = {
   backgroundColor: "#f8fafc",
   borderBottom: "1px solid #e2e8f0",
 };
-
 const tableBodyCellSx = {
   fontSize: "14px",
   color: "#334155",
   borderBottom: "1px solid #f1f5f9",
   textTransform: "capitalize",
 };
-
-const tableRowSx = {
-  "&:hover": {
-    backgroundColor: "#f8fafc",
-  },
-};
-
+const tableRowSx = { "&:hover": { backgroundColor: "#f8fafc" } };
 const actionBtnSx = {
   minWidth: "36px",
   height: "36px",
@@ -128,13 +74,13 @@ const actionBtnSx = {
 };
 
 const Inventory = () => {
+  const user = getUser();
+  const userId = user?.id;
+
   const [inventory, setInventory] = useState([]);
   const [products, setProducts] = useState([]);
   const [search, setSearch] = useState("");
   const [openModal, setOpenModal] = useState(false);
-
-  // --initialValues--
-
   const [ini, setIni] = useState({
     product: "",
     batch: "",
@@ -143,66 +89,51 @@ const Inventory = () => {
     location: "",
   });
   const [editIndex, setEditIndex] = useState(null);
-
   const [snackbar, setSnackbar] = useState({
     open: false,
     message: "",
     severity: "error",
   });
 
-  // --products-API[GET]--
-
   useEffect(() => {
+    if (!userId) return;
     axios
-      .get("http://localhost:3000/product")
-      .then((res) => {
-        setProducts(res.data.data);
-      })
-      .catch((error) => {
-        setSnackbar({
-          open: true,
-          message: error,
-          severity: "error",
-        });
-      });
-  }, [setProducts]);
-
-  // --Inventory-fetch[GET]--
+      .get(`${BASE_URL}/product?userId=${userId}`)
+      .then((res) => setProducts(res.data.data))
+      .catch((error) =>
+        setSnackbar({ open: true, message: error, severity: "error" }),
+      );
+  }, [userId]);
 
   const fetchInventory = () => {
     axios
-      .get("http://localhost:3000/inventory")
-      .then((res) => {
-        setInventory(res.data.data);
-      })
-      .catch((err) => {
+      .get(`${BASE_URL}/inventory?userId=${userId}`)
+      .then((res) => setInventory(res.data.data))
+      .catch((err) =>
         setSnackbar({
           open: true,
           message: err.response?.data,
           severity: "error",
-        });
-      });
+        }),
+      );
   };
 
   useEffect(() => {
-    fetchInventory();
-  }, []);
-
-  // --handleData [PATCH & POST]--
+    if (userId) fetchInventory();
+  }, [userId]);
 
   const handleData = (values, { resetForm }) => {
     if (!values.product || !values.batch || !values.quantity) {
       setSnackbar({
         open: true,
-        message: "Product,Batch and Quantity required",
+        message: "Product, Batch and Quantity required",
         severity: "error",
       });
       return;
     }
-
     if (editIndex != null) {
       axios
-        .patch("http://localhost:3000/inventory/editData/" + editIndex, values)
+        .patch(`${BASE_URL}/inventory/editData/${editIndex}`, values)
         .then(() => {
           setSnackbar({
             open: true,
@@ -220,16 +151,19 @@ const Inventory = () => {
           });
           resetForm();
         })
-        .catch(() => {
+        .catch(() =>
           setSnackbar({
             open: true,
             message: "Data Not updated",
             severity: "error",
-          });
-        });
+          }),
+        );
     } else {
       axios
-        .post("http://localhost:3000/inventory/createData", values)
+        .post(`${BASE_URL}/inventory/createData`, {
+          ...values,
+          userId,
+        })
         .then(() => {
           setSnackbar({
             open: true,
@@ -239,21 +173,15 @@ const Inventory = () => {
           fetchInventory();
           resetForm();
         })
-        .catch((error) => {
-          setSnackbar({
-            open: true,
-            message: error,
-            severity: "error",
-          });
-        });
+        .catch((error) =>
+          setSnackbar({ open: true, message: error, severity: "error" }),
+        );
     }
   };
 
-  // --deleteData--
-
   const deleteData = (index) => {
     axios
-      .delete("http://localhost:3000/inventory/deleteData/" + index)
+      .delete(`${BASE_URL}/inventory/deleteData/${index}`)
       .then(() => {
         setSnackbar({
           open: true,
@@ -262,260 +190,236 @@ const Inventory = () => {
         });
         fetchInventory();
       })
-      .catch(() => {
+      .catch(() =>
         setSnackbar({
           open: true,
           message: "Data Not Deleted",
           severity: "error",
-        });
-      });
+        }),
+      );
   };
 
-  // --editData--
-
   const editData = (index) => {
-    const selectedUser = inventory.find((u) => u._id === index);
-    if (selectedUser) {
+    const selected = inventory.find((u) => u._id === index);
+    if (selected) {
       setIni({
-        product: selectedUser.product?._id,
-        batch: selectedUser.batch,
-        expiry: selectedUser.expiry,
-        quantity: selectedUser.quantity,
-        location: selectedUser.location,
+        product: selected.product?._id,
+        batch: selected.batch,
+        expiry: selected.expiry,
+        quantity: selected.quantity,
+        location: selected.location,
       });
-
       setEditIndex(index);
       setOpenModal(true);
     }
   };
 
   return (
-    <>
-      <Box
-        sx={{
-          py: "60px",
-          backgroundColor: "#dddddd",
-        }}
-      >
-        <Container maxWidth={false}>
-          <Dialog
-            open={openModal}
-            onClose={() => setOpenModal(false)}
-            fullWidth
-            maxWidth="md"
-          >
-            <DialogTitle sx={{ fontWeight: 600 }}>Add Inventory</DialogTitle>
-
-            <DialogContent>
-              <Formik
-                enableReinitialize
-                initialValues={ini}
-                onSubmit={(values, actions) => {
-                  handleData(values, actions);
-                  setOpenModal(false);
-                }}
-              >
-                {({ values, setFieldValue }) => {
-                  const selectedProduct = products.find(
-                    (p) => p._id === values.product,
-                  );
-
-                  return (
-                    <Form>
-                      <Stack spacing={2}>
-                        <Field
-                          name="product"
-                          label="Product"
-                          as={TextField}
-                          value={values.product}
-                          onChange={(e) =>
-                            setFieldValue("product", e.target.value)
-                          }
-                          select
-                          fullWidth
-                          sx={fieldSx}
-                        >
-                          <MenuItem value="">Select Product</MenuItem>
-                          {products.map((product) => (
-                            <MenuItem
-                              key={product._id}
-                              value={product._id}
-                              sx={{ textTransform: "capitalize" }}
-                            >
-                              {product.name}
-                            </MenuItem>
-                          ))}
-                        </Field>
-
-                        <Field
-                          name="batch"
-                          label="Batch Number"
-                          as={TextField}
-                          fullWidth
-                          sx={fieldSx}
-                        />
-
-                        <Field
-                          name="expiry"
-                          label="Expiry Date"
-                          as={TextField}
-                          fullWidth
-                          sx={fieldSx}
-                          disabled={selectedProduct?.category === "equipment"}
-                        />
-
-                        <Field
-                          name="quantity"
-                          type="number"
-                          label="Quantity"
-                          as={TextField}
-                          fullWidth
-                          sx={fieldSx}
-                        />
-
-                        <Field
-                          name="location"
-                          label="Storage Location"
-                          as={TextField}
-                          fullWidth
-                          sx={fieldSx}
-                        />
-
-                        <Button
-                          variant="contained"
-                          type="submit"
-                          sx={{
-                            mt: 2,
-                            fontWeight: 600,
-                            color: "#fff",
-                            backgroundColor: "#0f2a44",
-                          }}
-                        >
-                          Add Inventory
-                        </Button>
-                      </Stack>
-                    </Form>
-                  );
-                }}
-              </Formik>
-            </DialogContent>
-          </Dialog>
-
-          <Typography variant="h6" gutterBottom sx={{ color: "#000", mb: 2 }}>
-            Inventory List
-          </Typography>
-
-          <Stack
-            direction={{ xs: "column", sm: "row" }}
-            spacing={2}
-            justifyContent="space-between"
-            alignItems={{ xs: "stretch", sm: "center" }}
-            mb={2}
-          >
-            <TextField
-              placeholder="Search by product name"
-              size="small"
-              value={search}
-              onChange={(e) => setSearch(e.target.value)}
-              sx={{
-                width: { xs: "100%", sm: "250px" },
-                backgroundColor: "#fff",
-                borderRadius: "6px",
-              }}
-            />
-
-            <Button
-              variant="contained"
-              sx={{
-                backgroundColor: "#0f2a44",
-                fontWeight: 600,
-                width: { xs: "100%", sm: "auto" },
-              }}
-              onClick={() => {
-                setIni({
-                  product: "",
-                  batch: "",
-                  expiry: "",
-                  quantity: "",
-                  location: "",
-                });
-                setEditIndex(null);
-                setOpenModal(true);
+    <Box sx={{ py: 2, backgroundColor: "#dddddd" }}>
+      <Container maxWidth={false}>
+        <Dialog
+          open={openModal}
+          onClose={() => setOpenModal(false)}
+          fullWidth
+          maxWidth="md"
+        >
+          <DialogTitle sx={{ fontWeight: 600 }}>Add Inventory</DialogTitle>
+          <DialogContent>
+            <Formik
+              enableReinitialize
+              initialValues={ini}
+              onSubmit={(values, actions) => {
+                handleData(values, actions);
+                setOpenModal(false);
               }}
             >
-              + Add Inventory
-            </Button>
-          </Stack>
+              {({ values, setFieldValue }) => {
+                const selectedProduct = products.find(
+                  (p) => p._id === values.product,
+                );
+                return (
+                  <Form>
+                    <Stack spacing={2}>
+                      <Field
+                        name="product"
+                        label="Product"
+                        as={TextField}
+                        value={values.product}
+                        onChange={(e) =>
+                          setFieldValue("product", e.target.value)
+                        }
+                        select
+                        fullWidth
+                        sx={fieldSx}
+                      >
+                        <MenuItem value="">Select Product</MenuItem>
+                        {products.map((product) => (
+                          <MenuItem
+                            key={product._id}
+                            value={product._id}
+                            sx={{ textTransform: "capitalize" }}
+                          >
+                            {product.name}
+                          </MenuItem>
+                        ))}
+                      </Field>
+                      <Field
+                        name="batch"
+                        label="Batch Number"
+                        as={TextField}
+                        fullWidth
+                        sx={fieldSx}
+                      />
+                      <Field
+                        name="expiry"
+                        label="Expiry Date"
+                        as={TextField}
+                        fullWidth
+                        sx={fieldSx}
+                        disabled={selectedProduct?.category === "equipment"}
+                      />
+                      <Field
+                        name="quantity"
+                        type="number"
+                        label="Quantity"
+                        as={TextField}
+                        fullWidth
+                        sx={fieldSx}
+                      />
+                      <Field
+                        name="location"
+                        label="Storage Location"
+                        as={TextField}
+                        fullWidth
+                        sx={fieldSx}
+                      />
+                      <Button
+                        variant="contained"
+                        type="submit"
+                        sx={{
+                          mt: 2,
+                          fontWeight: 600,
+                          color: "#fff",
+                          backgroundColor: "#0f2a44",
+                        }}
+                      >
+                        Add Inventory
+                      </Button>
+                    </Stack>
+                  </Form>
+                );
+              }}
+            </Formik>
+          </DialogContent>
+        </Dialog>
 
-          {/* ---inventory-list-table--- */}
+        <Typography variant="h5" sx={{ color: "#000", mb: 3, fontWeight: 600 }}>
+          Inventory List
+        </Typography>
 
-          <TableContainer component={Paper} sx={tableContainerSx}>
-            <Table sx={{ background: "transparent", color: "#fff" }}>
-              <TableHead>
-                <TableRow>
-                  <TableCell sx={tableHeadCellSx}>Product</TableCell>
-                  <TableCell sx={tableHeadCellSx}>Batch</TableCell>
-                  <TableCell sx={tableHeadCellSx}>Expiry</TableCell>
-                  <TableCell sx={tableHeadCellSx}>Qty</TableCell>
-                  <TableCell sx={tableHeadCellSx}>Edit</TableCell>
-                  <TableCell sx={tableHeadCellSx}>Delete</TableCell>
-                </TableRow>
-              </TableHead>
-              <TableBody>
-                {inventory
-                  .filter((i) =>
-                    i.product?.name
-                      ?.toLowerCase()
-                      .includes(search.toLowerCase()),
-                  )
-                  .map((i, index) => (
-                    <TableRow key={index} sx={tableRowSx}>
-                      <TableCell sx={tableBodyCellSx}>
-                        {i.product?.name}
-                      </TableCell>
-                      <TableCell sx={tableBodyCellSx}>{i.batch}</TableCell>
-                      <TableCell sx={tableBodyCellSx}>
-                        {i.product?.category === "equipment" ? "-" : i.expiry}
-                      </TableCell>
-                      <TableCell sx={tableBodyCellSx}>{i.quantity}</TableCell>
-                      <TableCell>
-                        <Button
-                          variant="outlined"
-                          color="primary"
-                          size="small"
-                          onClick={() => editData(i._id)}
-                          sx={{
-                            ...actionBtnSx,
-                            borderColor: "#1e3a8a",
-                            color: "#1e3a8a",
-                          }}
-                        >
-                          <MdEdit />
-                        </Button>
-                      </TableCell>
-                      <TableCell>
-                        <Button
-                          variant="outlined"
-                          color="error"
-                          size="small"
-                          onClick={() => deleteData(i._id)}
-                          sx={{
-                            ...actionBtnSx,
-                            borderColor: "#dc2626",
-                            color: "#dc2626",
-                          }}
-                        >
-                          <MdDelete />
-                        </Button>
-                      </TableCell>
-                    </TableRow>
-                  ))}
-              </TableBody>
-            </Table>
-          </TableContainer>
-        </Container>
+        <Stack
+          direction={{ xs: "column", sm: "row" }}
+          spacing={2}
+          justifyContent="space-between"
+          alignItems={{ xs: "stretch", sm: "center" }}
+          mb={2}
+        >
+          <TextField
+            placeholder="Search by product name"
+            size="small"
+            value={search}
+            onChange={(e) => setSearch(e.target.value)}
+            sx={{
+              width: { xs: "100%", sm: "250px" },
+              backgroundColor: "#fff",
+              borderRadius: "6px",
+            }}
+          />
+          <Button
+            variant="contained"
+            sx={{
+              backgroundColor: "#0f2a44",
+              fontWeight: 600,
+              width: { xs: "100%", sm: "auto" },
+            }}
+            onClick={() => {
+              setIni({
+                product: "",
+                batch: "",
+                expiry: "",
+                quantity: "",
+                location: "",
+              });
+              setEditIndex(null);
+              setOpenModal(true);
+            }}
+          >
+            + Add Inventory
+          </Button>
+        </Stack>
 
-        {/* ---snackbar--- */}
+        <TableContainer component={Paper} sx={tableContainerSx}>
+          <Table>
+            <TableHead>
+              <TableRow>
+                <TableCell sx={tableHeadCellSx}>Product</TableCell>
+                <TableCell sx={tableHeadCellSx}>Batch</TableCell>
+                <TableCell sx={tableHeadCellSx}>Expiry</TableCell>
+                <TableCell sx={tableHeadCellSx}>Qty</TableCell>
+                <TableCell sx={tableHeadCellSx}>Edit</TableCell>
+                <TableCell sx={tableHeadCellSx}>Delete</TableCell>
+              </TableRow>
+            </TableHead>
+            <TableBody>
+              {inventory
+                .filter((i) =>
+                  i.product?.name?.toLowerCase().includes(search.toLowerCase()),
+                )
+                .map((i, index) => (
+                  <TableRow key={index} sx={tableRowSx}>
+                    <TableCell sx={tableBodyCellSx}>
+                      {i.product?.name}
+                    </TableCell>
+                    <TableCell sx={tableBodyCellSx}>{i.batch}</TableCell>
+                    <TableCell sx={tableBodyCellSx}>
+                      {i.product?.category === "equipment" ? "-" : i.expiry}
+                    </TableCell>
+                    <TableCell sx={tableBodyCellSx}>{i.quantity}</TableCell>
+                    <TableCell>
+                      <Button
+                        variant="outlined"
+                        color="primary"
+                        size="small"
+                        onClick={() => editData(i._id)}
+                        sx={{
+                          ...actionBtnSx,
+                          borderColor: "#1e3a8a",
+                          color: "#1e3a8a",
+                        }}
+                      >
+                        <MdEdit />
+                      </Button>
+                    </TableCell>
+                    <TableCell>
+                      <Button
+                        variant="outlined"
+                        color="error"
+                        size="small"
+                        onClick={() => deleteData(i._id)}
+                        sx={{
+                          ...actionBtnSx,
+                          borderColor: "#dc2626",
+                          color: "#dc2626",
+                        }}
+                      >
+                        <MdDelete />
+                      </Button>
+                    </TableCell>
+                  </TableRow>
+                ))}
+            </TableBody>
+          </Table>
+        </TableContainer>
 
         <Snackbar
           open={snackbar.open}
@@ -531,8 +435,8 @@ const Inventory = () => {
             {snackbar.message}
           </Alert>
         </Snackbar>
-      </Box>
-    </>
+      </Container>
+    </Box>
   );
 };
 

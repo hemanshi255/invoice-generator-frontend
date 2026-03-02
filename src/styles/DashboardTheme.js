@@ -1,8 +1,5 @@
-// ===src/styles/dashboardTheme.js==
-
 const dashboardTheme = {
   colors: {
-    background: "#f2f4f7",
     glassBg: "#ffffff",
     glassBorder: "#e0e0e0",
 

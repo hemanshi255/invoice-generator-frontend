@@ -1,4 +1,3 @@
-// App.jsx
 import React, { useContext } from "react";
 import {
   BrowserRouter as Router,
@@ -17,6 +16,10 @@ import CreateInvoice from "./pages/CreateInvoice";
 import Invoices from "./pages/Invoices";
 import Company from "./pages/Company";
 import InvoiceDetail from "./pages/InvoiceDetail";
+import Cash from "./pages/Cash";
+import Bank from "./pages/Bank";
+import History from "./pages/History";
+import Selling from "./pages/Selling";
 
 function AppRoutes() {
   const { isLoggedIn } = useContext(AppContext);
@@ -57,6 +60,22 @@ function AppRoutes() {
 
       <Route path="/invoices/:id">
         {isLoggedIn ? <InvoiceDetail /> : <Redirect to="/login" />}
+      </Route>
+
+      <Route path="/selling">
+        {isLoggedIn ? <Selling /> : <Redirect to="/login" />}
+      </Route>
+
+      <Route path="/cash">
+        {isLoggedIn ? <Cash /> : <Redirect to="/login" />}
+      </Route>
+
+      <Route path="/bank">
+        {isLoggedIn ? <Bank /> : <Redirect to="/login" />}
+      </Route>
+
+      <Route path="/history">
+        {isLoggedIn ? <History /> : <Redirect to="/login" />}
       </Route>
 
       <Route exact path="/">

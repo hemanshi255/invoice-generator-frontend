@@ -1,5 +1,3 @@
-// src/context/AppContext.jsx
-
 import { createContext, useState } from "react";
 
 export const AppContext = createContext();

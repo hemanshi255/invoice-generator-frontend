@@ -1,5 +1,3 @@
-// src/pages/InvoiceDetail.jsx
-
 import { useEffect, useState, useRef } from "react";
 import { useParams, useHistory } from "react-router-dom";
 import {
@@ -22,6 +20,8 @@ import Stack from "@mui/material/Stack";
 import { GoDotFill } from "react-icons/go";
 import html2canvas from "html2canvas";
 import jsPDF from "jspdf";
+import getUser from "../utils/getUser";
+import BASE_URL from "../utils/api";
 
 const tableHeadCellSx = {
   fontWeight: 600,
@@ -37,13 +37,6 @@ const tableContainerSx = {
   border: "1px solid #e2e8f0",
   boxShadow: "none",
   overflow: "auto",
-};
-
-const tableBodyCellSx = {
-  fontSize: "14px",
-  color: "#334155",
-  borderBottom: "1px solid #f1f5f9",
-  textTransform: "capitalize",
 };
 
 const tableRowSx = {
@@ -87,7 +80,7 @@ const InvoiceDetail = () => {
 
   useEffect(() => {
     axios
-      .get(`http://localhost:3000/invoice/${id}`)
+      .get(`${BASE_URL}/invoice/${id}`)
       .then((res) => {
         setInvoice(res.data.data || res.data);
       })
@@ -95,11 +88,12 @@ const InvoiceDetail = () => {
   }, [id]);
 
   useEffect(() => {
+    const user = getUser();
+    const userId = user?.id;
+
     axios
-      .get("http://localhost:3000/company")
-      .then((res) => {
-        setProfile(res.data.data || {});
-      })
+      .get(`${BASE_URL}/company?userId=${userId}`)
+      .then((res) => setProfile(res.data.data || {}))
       .catch(() => {});
   }, []);
 
@@ -107,14 +101,14 @@ const InvoiceDetail = () => {
     //  ---customers-fetch---
 
     axios
-      .get("http://localhost:3000/customer")
+      .get(`${BASE_URL}/customer`)
       .then((res) => setCustomers(res.data.data || []))
       .catch(() => {});
 
     // ---products-fetch---
 
     axios
-      .get("http://localhost:3000/product")
+      .get(`${BASE_URL}/product`)
       .then((res) => setProducts(res.data.data || []))
       .catch(() => {});
   }, [id]);
@@ -152,7 +146,7 @@ const InvoiceDetail = () => {
   return (
     <Box
       sx={{
-        py: "60px",
+        py: 2,
         minHeight: "87vh",
         backgroundColor: "#dddddd",
       }}

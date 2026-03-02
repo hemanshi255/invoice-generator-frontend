@@ -1,5 +1,3 @@
-// src/pages/Invoices.jsx
-
 import { useEffect, useState } from "react";
 import {
   Container,
@@ -15,6 +13,8 @@ import {
 } from "@mui/material";
 import axios from "axios";
 import { useHistory } from "react-router-dom";
+import getUser from "../utils/getUser";
+import BASE_URL from "../utils/api";
 
 const tableHeadCellSx = {
   fontWeight: 600,
@@ -52,18 +52,19 @@ const Invoices = () => {
   // ---invoice-fetch [GET]---
 
   useEffect(() => {
+    const user = getUser();
+    const userId = user?.id;
+
     axios
-      .get("http://localhost:3000/invoice")
-      .then((res) => {
-        setInvoices(res.data.data || []);
-      })
+      .get(`${BASE_URL}/invoice?userId=${userId}`)
+      .then((res) => setInvoices(res.data.data || []))
       .catch((err) => console.error(err));
   }, []);
 
   return (
     <Box
       sx={{
-        py: "60px",
+        py: 2,
         minHeight: "87vh",
         backgroundColor: "#dddddd",
       }}
